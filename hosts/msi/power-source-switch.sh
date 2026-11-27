@@ -1,13 +1,13 @@
 # `hyprctl keyword` is rejected under the Lua parser, hence eval + hl.monitor().
 if [ "$(cat /sys/class/power_supply/ADP1/online 2>/dev/null || echo 1)" = "1" ]; then
   mode=144.03
-  sunshine=start
+  sunshine_op=start
   tailnet=up
   pl1=45000000
   pl2=55000000
 else
   mode=60.08
-  sunshine=stop
+  sunshine_op=stop
   tailnet=down
   pl1=25000000
   pl2=35000000
@@ -32,9 +32,9 @@ for dir in /run/user/*/hypr/*/; do
 
   if [ "$SUNSHINE" = true ]; then
     if [ "$(id -u)" -eq 0 ]; then
-      systemctl --user --machine="$uid@" "$sunshine" sunshine.service || true
+      systemctl --user --machine="$uid@" "$sunshine_op" sunshine.service || true
     else
-      systemctl --user "$sunshine" sunshine.service || true
+      systemctl --user "$sunshine_op" sunshine.service || true
     fi
   fi
 done
