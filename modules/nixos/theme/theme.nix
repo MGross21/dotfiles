@@ -177,6 +177,7 @@ in
       ipc = true
       splash = false
     '';
+        background = "rgb(${rm c.bg})";
 
     environment.etc."hypr/hyprlock.conf".text =
       let

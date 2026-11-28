@@ -61,8 +61,14 @@ hl.config({
     misc = {
         force_default_wallpaper = 0,
         disable_hyprland_logo = true,
+        disable_splash_rendering = true,
+        background_color = THEME.background or "rgb(111111)",
         vrr = 1,
         allow_session_lock_restore = true,
+    },
+
+    debug = {
+        disable_time = false,
     },
 })
 
