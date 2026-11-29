@@ -210,7 +210,6 @@ in
     '';
   };
 
-  services.displayManager.ly.settings.battery_id = "BAT1";
   services.thermald.enable = true;
 
   # Defaulted on by the nvidia module; logind handles lid/power keys.

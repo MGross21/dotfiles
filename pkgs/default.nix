@@ -4,6 +4,8 @@
   omarchy,
 }:
 final: prev: {
+  cosmic-theme-gen = final.callPackage ./cosmic-theme-gen { };
+
   kimun = final.callPackage ./kimun { };
 
   msi-perkeyrgb = final.callPackage ./msi-perkeyrgb { };

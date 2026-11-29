@@ -1,0 +1,8 @@
+[package]
+name = "cosmic-theme-gen"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+cosmic-config = { git = "https://github.com/pop-os/libcosmic", default-features = false, features = ["macro"] }
+cosmic-theme = { git = "https://github.com/pop-os/libcosmic", default-features = false }

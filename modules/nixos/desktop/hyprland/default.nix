@@ -77,35 +77,7 @@ lib.mkIf (config.desktop.enable && config.desktop.environment == "hyprland") {
     ];
   };
 
-  services.displayManager.ly.enable = true;
-  services.displayManager.ly.settings = {
-    animation = "colormix";
-    animation_timeout_sec = 0;
-    auth_fails = 10;
-    bigclock = "en";
-    bigclock_12hr = true;
-    brightness_down_cmd = "${lib.getExe pkgs.brightnessctl} -q -n s 10%-";
-    brightness_down_key = "F5";
-    brightness_up_cmd = "${lib.getExe pkgs.brightnessctl} -q -n s +10%";
-    brightness_up_key = "F6";
-    clear_password = true;
-    cmatrix_min_codepoint = "0x21";
-    cmatrix_max_codepoint = "0x7B";
-    doom_fire_height = 6;
-    doom_fire_spread = 2;
-    full_color = true;
-    gameoflife_entropy_interval = 10;
-    gameoflife_frame_delay = 6;
-    gameoflife_initial_density = 0.4;
-    input_len = 34;
-    path = "/run/current-system/sw/bin";
-    restart_cmd = "/run/current-system/systemd/bin/systemctl reboot";
-    save = true;
-    shutdown_cmd = "/run/current-system/systemd/bin/systemctl poweroff";
-    text_in_center = true;
-    waylandsessions = "${config.services.displayManager.sessionData.desktops}/share/wayland-sessions";
-    xsessions = "${config.services.displayManager.sessionData.desktops}/share/xsessions";
-  };
+  services.displayManager.cosmic-greeter.enable = true;
 
   location.provider = "geoclue2";
 

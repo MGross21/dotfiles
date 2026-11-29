@@ -42,7 +42,7 @@ in
     services.printing.enable = true;
     services.speechd.enable = false;
 
-    security.pam.services.ly.enableGnomeKeyring = true;
+    security.pam.services.greetd.enableGnomeKeyring = true;
 
     environment.systemPackages = with pkgs; [
       papirus-folders

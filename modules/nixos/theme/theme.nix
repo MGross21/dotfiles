@@ -11,7 +11,31 @@ let
   iconTheme = "Papirus-Dark";
   c = config.theming.colors;
   rm = lib.removePrefix "#";
-  ly = c: "0x00${rm c}";
+
+  cosmicTheme =
+    pkgs.runCommand "cosmic-theme-${config.theming.name}"
+      { nativeBuildInputs = [ pkgs.cosmic-theme-gen ]; }
+      ''
+        XDG_CONFIG_HOME=$out cosmic-theme-gen ${
+          lib.escapeShellArgs [
+            c.bg
+            c.fg
+            c.blue
+            c.green
+            c.yellow
+            c.red
+          ]
+        }
+      '';
+  cosmicOutputs = lib.unique (
+    lib.optional (config.desktop.primaryMonitor != "") config.desktop.primaryMonitor
+    ++ [
+      "eDP-1"
+      "HDMI-A-1"
+      "DP-1"
+      "DP-2"
+    ]
+  );
 
   qtFont = font: ''"${font.name},${toString config.stylix.fonts.sizes.applications}"'';
   qt6ctColors =
@@ -64,6 +88,15 @@ in
     };
 
     home-manager.sharedModules = [
+      (lib.mkIf config.services.displayManager.cosmic-greeter.enable {
+        xdg.configFile."cosmic" = {
+          source = "${cosmicTheme}/cosmic";
+          recursive = true;
+        };
+        xdg.stateFile."cosmic/com.system76.CosmicBackground/v1/wallpapers".text = "[${
+          lib.concatMapStrings (o: ''("${o}", Path("${toString data.wallpaper}")),'') cosmicOutputs
+        }]";
+      })
       {
         home.pointerCursor = {
           enable = true;
@@ -140,27 +173,11 @@ in
       };
     };
 
-    services.displayManager.ly.settings = {
-      bg = ly c.bg;
-      fg = ly c.fg;
-      border_fg = ly c.blue;
-      error_bg = ly c.bg;
-      error_fg = "0x01${rm c.red}";
-      cmatrix_fg = ly c.green;
-      cmatrix_head_col = "0x01FFFFFF";
-      colormix_col1 = ly c.black;
-      colormix_col2 = ly c.blue;
-      colormix_col3 = ly c.cyan;
-      doom_top_color = ly c.red;
-      doom_middle_color = ly c.yellow;
-      doom_bottom_color = ly c.blue;
-      gameoflife_fg = ly c.green;
-    };
-
     environment.etc."hypr/colors.lua".text =
       "return "
       + lib.generators.toLua { } {
         active_border = "rgba(${rm c.blue}ff)";
+        background = "rgb(${rm c.bg})";
         inactive_border = "rgba(00000000)";
         shadow = "rgba(${rm c.black}b3)";
         glass_tint = lib.fromHexString "${rm c.bg}a0";
@@ -177,7 +194,6 @@ in
       ipc = true
       splash = false
     '';
-        background = "rgb(${rm c.bg})";
 
     environment.etc."hypr/hyprlock.conf".text =
       let
