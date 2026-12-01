@@ -1,0 +1,21 @@
+--- a/src/greeter.rs
++++ b/src/greeter.rs
+@@ -734,18 +734,6 @@
+                     widget::tooltip::Position::Top
+                 ),
+                 widget::tooltip(
+-                    widget::button::custom(widget::icon::from_name("input-keyboard-symbolic"))
+-                        .padding(12.0)
+-                        .on_press(Message::Common(common::Message::OnScreenKeyboard)),
+-                    text(fl!("on-screen-keyboard")),
+-                    widget::tooltip::Position::Top,
+-                ),
+-                widget::tooltip(
+-                    input_button,
+-                    text(fl!("keyboard-layout")),
+-                    widget::tooltip::Position::Top
+-                ),
+-                widget::tooltip(
+                     user_button,
+                     text(fl!("user")),
+                     widget::tooltip::Position::Top

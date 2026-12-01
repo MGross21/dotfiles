@@ -16,7 +16,7 @@ let
     pkgs.runCommand "cosmic-theme-${config.theming.name}"
       { nativeBuildInputs = [ pkgs.cosmic-theme-gen ]; }
       ''
-        XDG_CONFIG_HOME=$out cosmic-theme-gen ${
+        XDG_CONFIG_HOME=$out/share cosmic-theme-gen ${
           lib.escapeShellArgs [
             c.bg
             c.fg
@@ -79,6 +79,13 @@ let
     );
 in
 {
+  options.desktop.cosmicTheme = lib.mkOption {
+    type = lib.types.package;
+    readOnly = true;
+    default = cosmicTheme;
+    description = "COSMIC theme config tree rendered from the palette.";
+  };
+
   config = {
     environment.systemPackages = [ (pkgs.papirus-icon-theme.override { color = data.folders; }) ];
 
@@ -90,7 +97,7 @@ in
     home-manager.sharedModules = [
       (lib.mkIf config.services.displayManager.cosmic-greeter.enable {
         xdg.configFile."cosmic" = {
-          source = "${cosmicTheme}/cosmic";
+          source = "${cosmicTheme}/share/cosmic";
           recursive = true;
         };
         xdg.stateFile."cosmic/com.system76.CosmicBackground/v1/wallpapers".text = "[${
