@@ -1,0 +1,30 @@
+name: Update
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v32
+
+      # A PAT, so the PR triggers the Check workflow.
+      - uses: DeterminateSystems/update-flake-lock@v29
+        with:
+          token: ${{ secrets.DEPLOY_TOKEN }}
+          commit-msg: "chore(flake): update inputs"
+          pr-title: "chore(flake): update inputs"
