@@ -86,6 +86,7 @@ in
       [
         vscode
         t3code
+        obsidian
       ]
       ++ lib.optionals cfg.gaming.enable [ mangohud ]
       ++ lib.optionals cfg.creative.enable [

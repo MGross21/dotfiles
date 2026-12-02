@@ -9,8 +9,8 @@ lib.mkIf config.desktop.enable {
       "text/html"
       "x-scheme-handler/http"
       "x-scheme-handler/https"
-      "application/pdf"
     ]
+    // assoc "org.pwmt.zathura.desktop" [ "application/pdf" ]
     // assoc "nvim.desktop" [
       "text/plain"
       "text/markdown"
