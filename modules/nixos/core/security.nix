@@ -2,10 +2,12 @@
 {
   services.gnome.gnome-keyring.enable = true;
 
-  security.sudo.extraConfig = ''
-    Defaults pwfeedback
-    Defaults passprompt="%u password: "
-  '';
+  security.sudo-rs = {
+    enable = true;
+    extraConfig = ''
+      Defaults pwfeedback
+    '';
+  };
 
   environment.sessionVariables.SUDO_PROMPT = "%u password: ";
 }

@@ -25,6 +25,12 @@
 
   services.journald.settings.Journal.SystemMaxUse = "200M";
 
+  systemd.oomd = {
+    enableRootSlice = true;
+    enableSystemSlice = true;
+    enableUserSlices = true;
+  };
+
   boot.plymouth.enable = true;
   boot.consoleLogLevel = 0;
 }
