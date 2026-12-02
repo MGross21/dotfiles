@@ -145,10 +145,7 @@ in
         "--preview 'eza --tree --level=2 --color=always --icons=always {} | head -50'"
       ];
     };
-    historyWidget.options = [
-      "--preview 'echo {}'"
-      "--preview-window=up:3"
-    ];
+    historyWidget.command = "";
   };
 
   programs.eza = {
@@ -184,6 +181,20 @@ in
     enable = true;
     silent = true;
     nix-direnv.enable = true;
+  };
+
+  programs.atuin = {
+    enable = true;
+    flags = [ "--disable-up-arrow" ];
+    settings = {
+      update_check = false;
+      style = "compact";
+    };
+  };
+
+  programs.tealdeer = {
+    enable = true;
+    settings.updates.auto_update = true;
   };
 
   programs.zoxide = {

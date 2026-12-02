@@ -2,6 +2,10 @@
 {
   home.extraOutputsToInstall = [ "man" ];
 
+  xdg.configFile."ncdu/config".text = ''
+    --threads 0
+  '';
+
   home.packages = lib.filter (lib.meta.availableOn pkgs.stdenv.hostPlatform) (
     with pkgs;
     [
@@ -15,11 +19,10 @@
       zsh-completions
 
       jq
-      tldr
+      jaq
+      yq-go
       ncdu
-      dust
       btop
-      gitui
       speedtest-cli
       hyperfine
       nix-search-tv

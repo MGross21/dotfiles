@@ -34,6 +34,7 @@ in
           wifireload = "nmcli radio wifi off && nmcli radio wifi on";
           wifilist = "nmcli device wifi list";
           netdevices = "nmcli device status";
+          netusage = lib.mkIf config.programs.bandwhich.enable "bandwhich";
           timezones = "timedatectl list-timezones";
           timeset = "sudo timedatectl set-time";
           timezoneset = "sudo timedatectl set-timezone";

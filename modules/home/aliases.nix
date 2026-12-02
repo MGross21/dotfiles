@@ -76,7 +76,7 @@ in
       search = "nix-search-tv print | fzf --preview 'nix-search-tv preview {}' --scheme history";
 
       # Diagnostics and network
-      largestfiles = "dust -n 20 /";
+      largestfiles = "fd -HI -t f -S +100M -E /proc -E /sys -E /dev -E /run -l . / | sort -k5 -hr | head -20";
       largestdirs = "ncdu /";
       forcekill = "killall -9";
       psg = "pgrep -afi";
@@ -93,6 +93,8 @@ in
     (lib.mkIf programs.ripgrep.enable { grep = "rg"; })
     (lib.mkIf programs.fd.enable { find = "fd"; })
     (lib.mkIf programs.bat.enable { cat = "bat --paging=never"; })
+    (lib.mkIf programs.lazygit.enable { gitui = "lazygit"; })
+    { jq = "jaq"; }
     (lib.mkIf programs.eza.enable {
       ll = "eza -lah";
       tree = "eza --tree --level=3";
