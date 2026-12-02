@@ -75,6 +75,11 @@ in
   config = lib.mkIf cfg.enable {
     programs.localsend.enable = true;
     programs.steam.enable = cfg.gaming.enable && isX86_64;
+    programs.gamescope.enable = cfg.gaming.enable;
+    programs.gamemode = {
+      inherit (cfg.gaming) enable;
+      settings.general.desiredgov = "powersave"; # TLP owns the governor
+    };
 
     environment.systemPackages =
       with pkgs;
@@ -82,6 +87,7 @@ in
         vscode
         t3code
       ]
+      ++ lib.optionals cfg.gaming.enable [ mangohud ]
       ++ lib.optionals cfg.creative.enable [
         obs-studio
         gimp

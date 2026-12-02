@@ -53,6 +53,7 @@ in
   # RTX 2070 (TU106)
   nixpkgs.config.cudaCapabilities = [ "7.5" ];
   gpu.nvidia.enable = true;
+  services.lact.enable = true;
 
   llm = {
     lend = true;
