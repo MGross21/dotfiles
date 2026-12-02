@@ -14,6 +14,9 @@
     ];
   };
 
+  nix.daemonCPUSchedPolicy = "batch";
+  nix.daemonIOSchedClass = "idle";
+
   nix.optimise.automatic = true;
   nix.channel.enable = false;
 

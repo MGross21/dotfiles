@@ -7,6 +7,10 @@
     ];
     accept-flake-config = true;
     warn-dirty = false;
+    keep-outputs = true;
+    builders-use-substitutes = true;
+    connect-timeout = 5;
+    fallback = true;
   };
 
   nixpkgs = {
