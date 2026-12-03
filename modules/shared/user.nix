@@ -22,6 +22,7 @@
     sshKeys = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = lib.concatMap (h: h.userKeys) (lib.attrValues config.hosts);
+      defaultText = lib.literalExpression "lib.concatMap (h: h.userKeys) (lib.attrValues config.hosts)";
       description = "SSH public keys authorized for the primary user.";
     };
   };

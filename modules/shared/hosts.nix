@@ -11,16 +11,19 @@ in
             hostKey = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
               default = null;
+              example = "ssh-ed25519 AAAA...";
               description = "Host public key pinned in known_hosts.";
             };
             userKeys = lib.mkOption {
               type = lib.types.listOf lib.types.str;
               default = [ ];
+              example = [ "ssh-ed25519 AAAA... user@laptop" ];
               description = "User public keys authorized to log in.";
             };
             mac = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
               default = null;
+              example = "00:00:5e:00:53:01";
               description = "Wired NIC MAC address for Wake-on-LAN.";
             };
             gpuMetrics = lib.mkOption {
@@ -45,7 +48,7 @@ in
     sshKnownHosts = lib.mkOption {
       type = lib.types.attrsOf lib.types.anything;
       readOnly = true;
-      description = "Known-hosts entries derived from `hosts`.";
+      description = "{option}`programs.ssh.knownHosts` entries for every {option}`hosts` entry with a `hostKey`, under its bare and tailnet names.";
     };
   };
 

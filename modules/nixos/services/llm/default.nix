@@ -100,12 +100,14 @@ in
     borrowFrom = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
-      description = "Tailnet host whose lent model is pooled with the local server on `proxyPort`; each request also sends it Wake-on-LAN.";
+      example = "desktop";
+      description = "Tailnet host whose lent model is pooled with the local server on {option}`llm.proxyPort`; each request also sends it Wake-on-LAN.";
     };
     borrowAddress = lib.mkOption {
       type = lib.types.str;
       default = "${toString cfg.borrowFrom}.${config.tailnet}";
-      description = "Address of the `borrowFrom` host.";
+      defaultText = lib.literalExpression ''"''${config.llm.borrowFrom}.''${config.tailnet}"'';
+      description = "Address of the {option}`llm.borrowFrom` host.";
     };
     port = lib.mkOption {
       type = lib.types.port;
@@ -117,7 +119,7 @@ in
       type = lib.types.port;
       default = 8181;
       readOnly = true;
-      description = "Port of the proxy that pools the local server with `borrowFrom`.";
+      description = "Port of the proxy that pools the local server with {option}`llm.borrowFrom`.";
     };
     model = lib.mkOption {
       type = lib.types.attrs;

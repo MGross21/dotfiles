@@ -50,7 +50,7 @@ let
 in
 {
   options.monitoring = {
-    server.enable = lib.mkEnableOption "Prometheus and Grafana for every host in `hosts`";
+    server.enable = lib.mkEnableOption "Prometheus and Grafana for every host in {option}`hosts`";
   };
 
   config = lib.mkMerge [

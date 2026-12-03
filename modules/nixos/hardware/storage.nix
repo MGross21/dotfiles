@@ -37,7 +37,8 @@ in
 
     device = lib.mkOption {
       type = lib.types.str;
-      default = "/dev/disk/by-id/PLACEHOLDER";
+      default = "/dev/disk/by-id/PLACEHOLDER"; # set per host
+      example = "/dev/disk/by-id/nvme-Example_SSD_1TB_S000000000000";
       description = "Whole disk that the layout is written to.";
     };
 

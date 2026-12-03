@@ -14,13 +14,15 @@ in
     dir = lib.mkOption {
       type = lib.types.str;
       default = "${config.home.homeDirectory}/dotfiles";
+      defaultText = lib.literalExpression ''"''${config.home.homeDirectory}/dotfiles"'';
       description = "Checkout of this repo; live links point into its working tree.";
     };
 
     mutable =
-      lib.mkEnableOption "linking repo configs to the live checkout at `dir` instead of the store"
+      lib.mkEnableOption "linking repo configs to the live checkout at {option}`dotfiles.dir` instead of the store"
       // {
         default = config.host.role == "workstation";
+        defaultText = lib.literalExpression ''config.host.role == "workstation"'';
       };
   };
 

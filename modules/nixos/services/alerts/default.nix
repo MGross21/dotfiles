@@ -36,7 +36,11 @@ in
     units = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
-      description = "Units that send an alert to the relay host when they fail.";
+      example = [
+        "nginx"
+        "nixos-upgrade"
+      ];
+      description = "Units that send an alert to {option}`alerts.relayHost` when they fail.";
     };
     cooldown = lib.mkOption {
       type = lib.types.ints.unsigned;
@@ -55,14 +59,15 @@ in
       description = "Tailnet port the relay host listens on for alerts.";
     };
     relay = {
-      enable = lib.mkEnableOption "delivering tailnet alerts with `relay.command`";
+      enable = lib.mkEnableOption "delivering tailnet alerts with {option}`alerts.relay.command`";
       command = lib.mkOption {
         type = lib.types.str;
         description = "Command that delivers the alert text read from stdin.";
       };
       user = lib.mkOption {
         type = lib.types.str;
-        description = "User the delivery command runs as.";
+        example = "alerts";
+        description = "User {option}`alerts.relay.command` runs as.";
       };
     };
   };

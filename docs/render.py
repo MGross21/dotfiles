@@ -38,7 +38,7 @@ def literal(value):
     if value is None:
         return None
     if isinstance(value, dict) and value.get("_type") == "literalMD":
-        return f"<span>{html.escape(value['text'])}</span>"
+        return f"<span>{ROLE.sub(r'<code>\2</code>', html.escape(value['text']))}</span>"
     if isinstance(value, dict) and "text" in value:
         return code(value["text"])
     return code(json.dumps(value))

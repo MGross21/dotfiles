@@ -77,13 +77,23 @@ in
   options.desktop.idle.lockWrappers = lib.mkOption {
     type = lib.types.listOf lib.types.str;
     default = [ ];
+    example = lib.literalExpression ''[ (lib.getExe' pkgs.util-linux "setsid") ]'';
     description = "Commands the screen locker runs under, outermost first; each executes its arguments.";
   };
 
   options.desktop.idle.listeners = lib.mkOption {
     type = lib.types.listOf lib.types.attrs;
     default = [ ];
-    description = "Extra hypridle listeners.";
+    example = lib.literalExpression ''
+      [
+        {
+          timeout = 300;
+          on-timeout = "brightnessctl -s set 10";
+          on-resume = "brightnessctl -r";
+        }
+      ]
+    '';
+    description = "Extra hypridle `listener` blocks.";
   };
 
   config = lib.mkIf (config.desktop.enable && config.desktop.environment == "hyprland") {

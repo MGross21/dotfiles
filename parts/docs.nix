@@ -92,7 +92,6 @@ in
         { dirs, options, ... }:
         (pkgs.nixosOptionsDoc {
           inherit options;
-          warningsAreErrors = false;
           transformOptions =
             opt:
             opt

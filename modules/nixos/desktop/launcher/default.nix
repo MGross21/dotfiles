@@ -55,7 +55,7 @@ let
       value = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
         default = null; # title
-        description = "Substituted for `{}` in `exec`.";
+        description = "Substituted for `{}` in {option}`desktop.launcher.providers.*.exec`.";
       };
     };
   };
@@ -116,10 +116,19 @@ in
           name = "VMs";
           icon = "computer-symbolic";
           entries = [
-            { title = "win11"; subtitle = "Windows 11"; }
+            {
+              title = "win11";
+              subtitle = "Windows 11";
+            }
             { title = "arch"; }
           ];
-          exec = [ "virt-manager" "--connect" "qemu:///system" "--show-domain-console" "{}" ];
+          exec = [
+            "virt-manager"
+            "--connect"
+            "qemu:///system"
+            "--show-domain-console"
+            "{}"
+          ];
         }
       ]
     '';

@@ -20,6 +20,7 @@ in
   options.dotfiles.homeConfiguration = lib.mkOption {
     type = lib.types.nullOr lib.types.str;
     default = null; # NixOS or nix-darwin
+    example = "user@wsl";
     description = "Standalone `homeConfigurations` entry.";
   };
 

@@ -1,7 +1,12 @@
 { lib, self, ... }:
 {
   perSystem =
-    { pkgs, system, ... }:
+    {
+      pkgs,
+      system,
+      self',
+      ...
+    }:
     let
       hosts = lib.filterAttrs (
         _: c: c.pkgs.stdenv.hostPlatform.system == system
@@ -11,6 +16,7 @@
       checks = lib.mkMerge [
         (lib.mkIf (system == "x86_64-linux") {
           llm-pool = pkgs.testers.runNixOSTest ../tests/llm-pool.nix;
+          inherit (self'.packages) docs;
         })
         (lib.mapAttrs' (
           name: c:

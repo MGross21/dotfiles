@@ -23,6 +23,7 @@ in
     primaryMonitor = lib.mkOption {
       type = lib.types.str;
       default = ""; # unpinned
+      example = "DP-1";
       description = "Output for workspace 1 and lock screen widgets.";
     };
   };

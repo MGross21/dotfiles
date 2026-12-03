@@ -12,7 +12,8 @@
     autoUpgrade = lib.mkOption {
       type = lib.types.bool;
       default = config.host.role == "server";
-      description = "Pull the CI-approved config from the deploy branch.";
+      defaultText = lib.literalExpression ''config.host.role == "server"'';
+      description = "Whether to pull the CI-approved config from the deploy branch.";
     };
   };
 }

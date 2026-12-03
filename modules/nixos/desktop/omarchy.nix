@@ -63,6 +63,7 @@ let
     options = {
       source = lib.mkOption {
         type = lib.types.str;
+        example = ".config/omarchy/plugins/dotfiles.sysmon";
         description = "Repository path of the plugin directory.";
       };
       packages = lib.mkOption {
@@ -133,6 +134,15 @@ in
     plugins = lib.mkOption {
       type = lib.types.attrsOf plugin;
       default = { };
+      example = lib.literalExpression ''
+        {
+          "dotfiles.sysmon" = {
+            source = ".config/omarchy/plugins/dotfiles.sysmon";
+            barSection = "right";
+            barPosition = "last";
+          };
+        }
+      '';
       description = "Third-party plugins enabled in the Omarchy shell, keyed by manifest ID.";
     };
   };

@@ -37,18 +37,21 @@ in
     colors = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;
       default = data.colors;
+      defaultText = lib.literalMD "the palette of {option}`theming.name`";
       description = "Palette of the active theme.";
     };
 
     accent = lib.mkOption {
       type = lib.types.str;
       default = data.accent;
+      defaultText = lib.literalMD "the accent of {option}`theming.name`";
       description = "Accent color of the active theme.";
     };
 
     firefoxProfile = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null; # unthemed
+      example = "xxxxxxxx.default";
       description = "Firefox profile directory, relative to the profiles root.";
     };
 
