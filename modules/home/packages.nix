@@ -28,7 +28,7 @@
       nix-search-tv
       poppler
       poppler_data
-      ffmpeg-full
+      ffmpeg
       kimun
       kondo
 

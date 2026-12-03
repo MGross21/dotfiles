@@ -60,7 +60,7 @@
     openclaw.url = "github:openclaw/nix-openclaw";
     spotifast.url = "github:crmne/spotifast/v0.17.2";
     owly = {
-      url = "github:t4t5/owly/v0.4.3";
+      url = "github:t4t5/owly/v0.5.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rex = {
