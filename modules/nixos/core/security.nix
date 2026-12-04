@@ -11,5 +11,5 @@
     '';
   };
 
-  environment.sessionVariables.SUDO_PROMPT = "%u password: ";
+  environment.sessionVariables.SUDO_PROMPT = "%u";
 }
