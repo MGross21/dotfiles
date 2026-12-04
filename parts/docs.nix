@@ -8,6 +8,7 @@ let
   root = "${toString self}/";
   msi = self.nixosConfigurations.msi;
   inherit (msi.config) theming;
+  themes = import ../themes;
   hosts =
     lib.filterAttrs (name: _: !lib.hasPrefix "installer" name) self.nixosConfigurations
     // self.darwinConfigurations;
@@ -166,7 +167,6 @@ in
 
       palette = pkgs.writeText "palette.css" (
         let
-          c = theming.colors;
           channels =
             hex:
             map (i: lib.fromHexString (lib.substring i 2 (lib.removePrefix "#" hex))) [
@@ -179,6 +179,28 @@ in
           mix =
             a: b: t:
             triplet (lib.zipListsWith (x: y: (x * (100 - t) + y * t) / 100) (channels a) (channels b));
+          colors =
+            selector:
+            { colors, accent, ... }:
+            let
+              c = colors;
+            in
+            ''
+              ${selector} {
+                --d-bg: ${c.bg};
+                --d-fg: ${c.fg};
+                --d-surface: ${c.black};
+                --d-accent: ${accent};
+                --l-bg: ${c.brightWhite};
+                --l-fg: ${c.bg};
+                --d-rgb-bg: ${rgb c.bg};
+                --d-rgb-fg: ${rgb c.fg};
+                --d-rgb-surface: ${rgb c.black};
+                --l-rgb-bg: ${rgb c.brightWhite};
+                --l-rgb-fg: ${rgb c.bg};
+                --l-rgb-surface: ${mix c.brightWhite c.bg 10};
+              }
+            '';
         in
         lib.concatMapStrings (
           { font, weights }:
@@ -190,23 +212,22 @@ in
         ) fontFiles
         + ''
           :root {
-            --d-bg: ${c.bg};
-            --d-fg: ${c.fg};
-            --d-surface: ${c.black};
-            --d-accent: ${theming.accent};
-            --l-bg: ${c.brightWhite};
-            --l-fg: ${c.bg};
-            --d-rgb-bg: ${rgb c.bg};
-            --d-rgb-fg: ${rgb c.fg};
-            --d-rgb-surface: ${rgb c.black};
-            --l-rgb-bg: ${rgb c.brightWhite};
-            --l-rgb-fg: ${rgb c.bg};
-            --l-rgb-surface: ${mix c.brightWhite c.bg 10};
             --md-text-font: "${theming.fonts.sansSerif.name}";
             --md-code-font: "${theming.fonts.monospace.name}";
           }
         ''
+        + colors ":root" theming
+        + lib.concatStrings (lib.mapAttrsToList (name: colors '':root[data-theme="${name}"]'') themes)
       );
+
+      themesJs = pkgs.writeText "themes.js" ''
+        const docsThemes = ${
+          builtins.toJSON {
+            default = theming.name;
+            names = lib.attrNames themes;
+          }
+        };
+      '';
 
       config = (pkgs.formats.toml { }).generate "zensical.toml" {
         project = {
@@ -220,7 +241,10 @@ in
             "assets/palette.css"
             "assets/style.css"
           ];
-          extra_javascript = [ "assets/app.js" ];
+          extra_javascript = [
+            "assets/themes.js"
+            "assets/app.js"
+          ];
           theme = {
             language = "en";
             font = false;
@@ -279,28 +303,45 @@ in
           };
         };
       };
+
+      docs =
+        pkgs.runCommand "dotfiles-docs"
+          {
+            nativeBuildInputs = [
+              pkgs.python3
+              pkgs.zensical
+            ];
+          }
+          ''
+            mkdir -p docs/assets
+            python3 ${../docs/render.py} ${sectionsFile} ${hostsFile} docs
+            cp -r ${fonts} docs/assets/fonts
+            cp ${palette} docs/assets/palette.css
+            cp ${../docs/style.css} docs/assets/style.css
+            cp ${themesJs} docs/assets/themes.js
+            cp ${../docs/app.js} docs/assets/app.js
+            cp ${config} zensical.toml
+            zensical build --strict
+            cp -r site $out
+          '';
     in
-    {
-      packages = lib.mkIf (system == "x86_64-linux") {
-        docs =
-          pkgs.runCommand "dotfiles-docs"
-            {
-              nativeBuildInputs = [
-                pkgs.python3
-                pkgs.zensical
-              ];
-            }
-            ''
-              mkdir -p docs/assets
-              python3 ${../docs/render.py} ${sectionsFile} ${hostsFile} docs
-              cp -r ${fonts} docs/assets/fonts
-              cp ${palette} docs/assets/palette.css
-              cp ${../docs/style.css} docs/assets/style.css
-              cp ${../docs/app.js} docs/assets/app.js
-              cp ${config} zensical.toml
-              zensical build --strict
-              cp -r site $out
+    lib.mkIf (system == "x86_64-linux") {
+      packages = { inherit docs; };
+
+      apps.docs-serve = {
+        type = "app";
+        program = lib.getExe (
+          pkgs.writeShellApplication {
+            name = "docs-serve";
+            inheritPath = false;
+            runtimeInputs = [ pkgs.python3 ];
+            runtimeEnv.DOCS = docs;
+            text = ''
+              exec python3 -m http.server --bind 127.0.0.1 --directory "$DOCS" "''${1:-8000}"
             '';
+          }
+        );
+        meta.description = "Serve the options docs on localhost";
       };
     };
 }

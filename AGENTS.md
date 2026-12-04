@@ -12,6 +12,7 @@ NixOS, nix-darwin and home-manager dotfiles.
 
 - Format Nix with `nixfmt`.
 - Verify the touched attr with `nix eval`, plus `nix flake check --no-build`; `nix build .#docs` after option changes.
+- Preview docs: `nix run .#docs-serve [port]`.
 - Commits: Conventional Commits `type(scope): summary`, lowercase, imperative, no trailing period.
 - Markdown: one line per paragraph, no hard wrap. README is install/showcase only; maintainer commands go here.
 
