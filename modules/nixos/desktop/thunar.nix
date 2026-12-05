@@ -234,8 +234,7 @@ lib.mkIf config.desktop.enable {
     {
       xfconf.settings.thunar = {
         last-show-hidden = true;
-        last-image-preview-visible = true;
-        misc-image-preview-mode = "THUNAR_IMAGE_PREVIEW_MODE_STANDALONE";
+        misc-image-preview-mode = "THUNAR_IMAGE_PREVIEW_MODE_EMBEDDED";
         misc-thumbnail-mode = "THUNAR_THUMBNAIL_MODE_ALWAYS";
         misc-folders-first = true;
         misc-single-click = false;
