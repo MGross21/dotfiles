@@ -2,7 +2,7 @@
 
 hl.layer_rule({
     name    = "lr-bar",
-    match   = { namespace = "omarchy-bar" },
+    match   = { namespace = "^quickshell:(bar|island|scrim)$" },
     no_anim = true,
 })
 

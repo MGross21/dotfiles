@@ -76,10 +76,6 @@
       url = "github:spotdemo4/xdg-desktop-portal-hyprland";
       flake = false;
     };
-    omarchy = {
-      url = "github:omacom/omarchy/v4.5.0";
-      flake = false;
-    };
     mactahoe-gtk = {
       url = "github:vinceliuice/MacTahoe-gtk-theme";
       flake = false;

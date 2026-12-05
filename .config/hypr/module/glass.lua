@@ -31,3 +31,6 @@ hg.preset("window", {
         vibrancy = 0.5,
     },
 })
+
+-- Nix-generated when desktop.shell is enabled.
+pcall(dofile, "/etc/hypr/shell-glass.lua")

@@ -38,7 +38,7 @@ in
   desktop = {
     enable = true;
     environment = "hyprland";
-    omarchy.enable = true;
+    shell.enable = true;
     deskflow.enable = true;
     sunshine.enable = true;
     airdrop.enable = true;
@@ -144,8 +144,9 @@ in
   environment.sessionVariables.LIBVA_DRIVER_NAME = "iHD";
   # RT main thread gets SIGKILLed by RLIMIT_RTTIME on any >200ms stall.
   environment.sessionVariables.HYPRLAND_NO_RT = "1";
-  # Mesa-only EGL keeps hyprpaper on the iGPU.
+  # Mesa-only EGL keeps hyprpaper and the shell on the iGPU.
   systemd.user.services.hyprpaper.environment.__EGL_VENDOR_LIBRARY_FILENAMES = mesaEgl;
+  desktop.shell.environment.__EGL_VENDOR_LIBRARY_FILENAMES = mesaEgl;
   programs.firefox.preferences = {
     "media.ffmpeg.vaapi.enabled" = true;
     "media.av1.enabled" = false;
@@ -272,11 +273,6 @@ in
   };
 
   home-manager.sharedModules = [
-    {
-      systemd.user.services.hyprpolkitagent.Service.Environment = [
-        "__EGL_VENDOR_LIBRARY_FILENAMES=${mesaEgl}"
-      ];
-    }
     { home.shellAliases.keycolor = "msi-perkeyrgb --model GS65 --id 1038:1122 -s"; }
   ];
 

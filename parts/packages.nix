@@ -15,7 +15,6 @@
     inherit (inputs)
       mactahoe-gtk
       mactahoe-icons
-      omarchy
       ;
   };
 

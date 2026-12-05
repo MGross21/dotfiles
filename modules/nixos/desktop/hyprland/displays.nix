@@ -7,7 +7,6 @@
 let
   internal = "eDP-1";
   external = "n/^(DP|HDMI|USB)-";
-  plugin = "dotfiles.displays";
 
   hyprMonitor =
     args:
@@ -32,15 +31,6 @@ lib.mkIf (config.desktop.enable && config.desktop.environment == "hyprland") {
     displayMode
     pkgs.wdisplays
   ];
-
-  desktop.omarchy.plugins.${plugin} = lib.mkIf config.desktop.omarchy.enable {
-    source = ".config/omarchy/plugins/${plugin}";
-    barSection = "right";
-    packages = [
-      displayMode
-      pkgs.wdisplays
-    ];
-  };
 
   home-manager.sharedModules = [
     {

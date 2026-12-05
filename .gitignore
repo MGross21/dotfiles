@@ -8,7 +8,7 @@
 .config/*
 !.config/hypr/
 !.config/nvim/
-!.config/omarchy/
+!.config/quickshell/
 
 Pictures/camera/
 **/*_hyprshot.png

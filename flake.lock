@@ -500,23 +500,6 @@
         "type": "github"
       }
     },
-    "omarchy": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1793846910,
-        "narHash": "sha256-uuihai61/LOa2CTrf6bIIBH5EqBatKHyv1wvJSbeA4w=",
-        "owner": "omacom",
-        "repo": "omarchy",
-        "rev": "ac2690cd7be4f47e4a255f5e2e78d904d436b068",
-        "type": "github"
-      },
-      "original": {
-        "owner": "omacom",
-        "ref": "v4.5.0",
-        "repo": "omarchy",
-        "type": "github"
-      }
-    },
     "openclaw": {
       "inputs": {
         "flake-utils": "flake-utils",
@@ -632,7 +615,6 @@
         "nix-homebrew": "nix-homebrew",
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs",
-        "omarchy": "omarchy",
         "openclaw": "openclaw",
         "owly": "owly",
         "preservation": "preservation",

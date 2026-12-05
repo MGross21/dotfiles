@@ -122,7 +122,7 @@ lib.mkIf (config.desktop.enable && config.desktop.environment == "hyprland") {
         };
         settings.general.adjustment-method = "wayland";
       };
-      services.hyprpolkitagent.enable = true;
+      services.hyprpolkitagent.enable = !config.desktop.shell.enable;
     }
   ];
 
