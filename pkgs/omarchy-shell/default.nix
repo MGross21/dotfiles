@@ -16,6 +16,12 @@ stdenvNoCC.mkDerivation {
   version = "4.5.0";
   inherit src;
 
+  patches = [
+    ./clock-left-click-only.patch
+    ./calendar-compact.patch
+    ./workspaces-hyprland-dispatch.patch
+  ];
+
   buildInputs = [
     bash
     python3
@@ -40,6 +46,8 @@ stdenvNoCC.mkDerivation {
     bash ${./prune-bin.sh} $out ${lib.escapeShellArgs keepBins}
     substituteInPlace $out/shell/Commons/InputMethodState.qml \
       --replace-fail /usr/bin/python3 ${python3.interpreter}
+  ''
+  + lib.optionalString (!lib.elem "agents" excludePlugins) ''
     substituteInPlace $out/shell/plugins/agents/Panel.qml \
       --replace-fail 'if (!blankSlate) {' 'if (false) {' \
       --replace-fail 'visible: root.addStage === "" && !root.blankSlate' 'visible: false'

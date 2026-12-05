@@ -147,6 +147,8 @@ in
       ];
       environment.DOTFILES_LAUNCHER_DATA = "${data}";
       stateDirectory = "dotfiles-launcher";
+      barSection = "centerBegin";
+      barPosition = "last";
     };
 
     system.checks = [ contractCheck ];

@@ -85,7 +85,7 @@ if ! grep -q "manifest.schemaVersion !== $(jq .schemaVersion "$manifest")" "$she
   failed=1
 fi
 while read -r kind; do
-  entry=$(jq -r --arg k "$kind" '.entryPoints[$k]' "$manifest")
+  entry=$(jq -r --arg k "$kind" '.entryPoints[$k | gsub("-(?<c>.)"; .c | ascii_upcase)]' "$manifest")
   if [[ ! -f $plugin/$entry ]]; then
     echo "launcher: manifest entry point for $kind missing: $entry" >&2
     failed=1

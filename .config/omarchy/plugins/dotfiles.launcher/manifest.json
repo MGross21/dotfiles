@@ -4,11 +4,18 @@
   "name": "Launcher",
   "version": "1.0.0",
   "author": "dotfiles",
-  "description": "App, file, window, calculator, emoji, clipboard and command launcher",
-  "kinds": ["overlay", "service"],
+  "description": "App, file, window, calculator, emoji, clipboard and command launcher, with a caffeine bar toggle",
+  "kinds": ["overlay", "service", "bar-widget"],
   "keepLoaded": true,
   "entryPoints": {
     "overlay": "launcher/Launcher.qml",
-    "service": "Service.qml"
+    "service": "Service.qml",
+    "barWidget": "Caffeine.qml"
+  },
+  "barWidget": {
+    "displayName": "Caffeine",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "centerBegin"
   }
 }

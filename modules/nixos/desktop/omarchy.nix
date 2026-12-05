@@ -15,19 +15,25 @@ let
   omarchy = pkgs.omarchy-shell.override {
     keepBins = commands;
     excludePlugins = [
+      "agents"
       "clipboard"
       "dev-gallery"
       "dock"
       "emojis"
       "image-picker"
       "lock"
+      "menu"
       "osd"
       "panels/disk-speedtest"
       "panels/dropbox"
+      "panels/elsewhen"
       "panels/tailscale"
+      "panels/weather"
       "polkit"
       "reminders"
       "services/idle"
+      "services/nightlight"
+      "services/remote-session"
     ];
   };
   defaults = lib.importJSON "${omarchy}/config/omarchy/shell.json";
@@ -106,12 +112,22 @@ let
   };
   plugins = lib.attrValues cfg.plugins;
 
-  layout = defaults.bar.layout // {
-    left = builtins.filter (w: w.id != "omarchy.menu") defaults.bar.layout.left;
-    center = map (
-      w: if w.id == "omarchy.clock" then w // { format = "ddd d h:mm AP"; } else w
-    ) defaults.bar.layout.center;
+  droppedWidgets = [
+    "omarchy.agents"
+    "omarchy.elsewhen"
+    "omarchy.keyboard-layout"
+    "omarchy.menu"
+    "omarchy.system-update"
+    "omarchy.weather"
+  ];
+  overrides = {
+    "omarchy.indicators".items = [ "Dnd" ];
+    "omarchy.clock".format = "ddd d h:mm AP";
   };
+  layout = lib.mapAttrs (
+    _: widgets:
+    map (w: w // overrides.${w.id} or { }) (builtins.filter (w: !lib.elem w.id droppedWidgets) widgets)
+  ) defaults.bar.layout;
   barEntries =
     section: position:
     map (id: { inherit id; }) (
@@ -119,6 +135,24 @@ let
         lib.filterAttrs (_: p: p.barSection == section && p.barPosition == position) cfg.plugins
       )
     );
+
+  shellJson = (pkgs.formats.json { }).generate "shell.json" (
+    lib.recursiveUpdate defaults {
+      bar.layout = lib.mapAttrs (
+        section: widgets: barEntries section "first" ++ widgets ++ barEntries section "last"
+      ) layout;
+      plugins = (defaults.plugins or [ ]) ++ map (id: { inherit id; }) (lib.attrNames cfg.plugins);
+      # Must stay installed: the startup cover waits until it is ready or disabled.
+      disabledPlugins = [ "omarchy.background" ];
+    }
+  );
+  pluginSources = lib.mapAttrsToList (
+    id: p:
+    builtins.path {
+      path = ../../.. + "/${p.source}";
+      name = "omarchy-plugin-${id}";
+    }
+  ) cfg.plugins;
 in
 {
   options.desktop.omarchy = {
@@ -164,6 +198,7 @@ in
       wantedBy = [ "graphical-session.target" ];
       after = [ "graphical-session.target" ];
       partOf = [ "graphical-session.target" ];
+      restartTriggers = [ shellJson ] ++ pluginSources;
       # uwsm resolves launched entries' executables against this PATH.
       path =
         with pkgs;
@@ -179,6 +214,7 @@ in
           gnused
           systemd
           networkmanager
+          pulseaudio
           qrencode
           zbar
           ghostty
@@ -239,16 +275,7 @@ in
             # Omarchy rewrites this file in place when the bar is edited; force reclaims it on switch.
             "omarchy/shell.json" = {
               force = true;
-              source = (pkgs.formats.json { }).generate "shell.json" (
-                lib.recursiveUpdate defaults {
-                  bar.layout = lib.mapAttrs (
-                    section: widgets: barEntries section "first" ++ widgets ++ barEntries section "last"
-                  ) layout;
-                  plugins = (defaults.plugins or [ ]) ++ map (id: { inherit id; }) (lib.attrNames cfg.plugins);
-                  # Must stay installed: the startup cover waits until it is ready or disabled.
-                  disabledPlugins = [ "omarchy.background" ];
-                }
-              );
+              source = shellJson;
             };
           };
 

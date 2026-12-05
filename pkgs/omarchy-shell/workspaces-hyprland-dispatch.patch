@@ -1,0 +1,33 @@
+--- a/shell/plugins/bar/widgets/Workspaces.qml
++++ b/shell/plugins/bar/widgets/Workspaces.qml
+@@ -104,11 +104,7 @@
+   }
+ 
+   function focusWorkspace(id) {
+-    if (root.blockOf(id) === root.block) {
+-      root.dispatch("o.workspaces.focus(" + root.slotOf(id) + ", \"" + root.monitorName + "\")")
+-    } else {
+-      root.dispatch("hl.dsp.focus({ workspace = \"" + id + "\" })")
+-    }
++    root.dispatch("hl.dsp.focus({ workspace = \"" + id + "\" })")
+   }
+ 
+   // A wheel notch moves one entry along the row, and a touchpad adds up its
+@@ -270,15 +266,14 @@
+         Layout.topMargin: firstGuest && root.vertical ? Style.space(6) : 0
+ 
+         bar: root.bar
+-        text: shown ? root.modeGlyph(root.activeMode) : (slot === root.slots ? "0" : String(slot))
++        text: shown ? "󱓻" : (slot === root.slots ? "0" : String(slot))
+         opacity: occupied || shown ? 1 : 0.5
+         horizontalMargin: 6
+         verticalPadding: 6
+         fixedWidth: root.vertical ? root.barSize : Style.space(20)
+         fixedHeight: root.barSize
+         onPressed: function() {
+-          if (shown) root.cycleLayout()
+-          else root.focusWorkspace(modelData)
++          if (!shown) root.focusWorkspace(modelData)
+         }
+         onWheelMoved: function(delta) { root.scrollWorkspaces(delta) }
+       }

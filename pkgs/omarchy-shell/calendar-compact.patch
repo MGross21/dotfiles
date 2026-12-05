@@ -1,0 +1,45 @@
+--- a/shell/plugins/panels/clock/Panel.qml
++++ b/shell/plugins/panels/clock/Panel.qml
+@@ -86,11 +86,11 @@
+   readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
+   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
+ 
+-  readonly property int cellWidth: Style.space(52)
+-  readonly property int cellHeight: Style.space(34)
++  readonly property int cellWidth: Style.space(44)
++  readonly property int cellHeight: Style.space(29)
+   readonly property int cellSpacing: Style.space(2)
+-  readonly property int weekColumnWidth: Style.space(32)
+-  readonly property int gutterWidth: Style.space(14)
++  readonly property int weekColumnWidth: Style.space(28)
++  readonly property int gutterWidth: Style.space(12)
+ 
+   function open() {
+     refresh()
+@@ -260,7 +260,7 @@
+     // popup follows wherever the widget is placed.
+     centerOnBar: false
+     focusTarget: panel.loadedContent
+-    contentWidth: panel.fittedContentWidth(Style.space(560))
++    contentWidth: panel.fittedContentWidth(Style.space(480))
+     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight)
+ 
+     content: PanelKeyCatcher {
+@@ -328,7 +328,7 @@
+                 // Decorative, and deliberately outside the Style.font.*
+                 // scale. Sized so the glyph reads at the cap height of the
+                 // date beside it rather than towering over it.
+-                font.pixelSize: 48
++                font.pixelSize: 40
+               }
+ 
+               Text {
+@@ -340,7 +340,7 @@
+                   ? Style.hoverStateColor(root.contentForeground, Commons.Color.accent)
+                   : root.contentForeground
+                 font.family: root.contentFontFamily
+-                font.pixelSize: 52
++                font.pixelSize: 44
+                 font.bold: true
+               }
+             }

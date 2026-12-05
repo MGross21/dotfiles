@@ -1,0 +1,19 @@
+--- a/shell/plugins/panels/clock/BarWidget.qml
++++ b/shell/plugins/panels/clock/BarWidget.qml
+@@ -161,15 +161,12 @@
+     fixedHeight: root.vertical ? root.verticalLines.length * Style.bar.iconSlot : -1
+     horizontalMargin: 8.75
+     verticalPadding: 8.75
+-    tooltipText: I18n.t("clock.toggleFormat")
+     // The clock is text to read, not an icon to press, so a click never
+     // shrinks it; the format it cycles to, or the panel it opens, is feedback.
+     pressFeedbackButtons: Qt.NoButton
+ 
+     onPressed: function(b) {
+-      if (b === Qt.RightButton) root.cycleFormat()
+-      else if (b === Qt.MiddleButton) { if (root.bar) root.bar.run("omarchy-menu-timezone") }
+-      else root.togglePanel()
++      if (b === Qt.LeftButton) root.togglePanel()
+     }
+ 
+     Column {
