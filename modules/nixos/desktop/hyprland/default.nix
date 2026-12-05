@@ -22,6 +22,7 @@ let
     pluginName = "hyprglass";
     version = "1.2.0";
     src = inputs.hyprglass;
+    patches = [ ./hyprglass-lens-curve.patch ];
 
     nativeBuildInputs = [ pkgs.wayland-scanner ];
     makeFlags = [ "HYPRGLASS_VERSION=${hyprglass-plugin.version}" ];

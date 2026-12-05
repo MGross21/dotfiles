@@ -1,0 +1,294 @@
+diff --git a/src/BuiltInPresets.hpp b/src/BuiltInPresets.hpp
+index a64e96a..a348afe 100644
+--- a/src/BuiltInPresets.hpp
++++ b/src/BuiltInPresets.hpp
+@@ -39,6 +39,9 @@ namespace GlobalDefaults {
+     inline constexpr float   EDGE_THICKNESS_PX    = 0.0f; // 0 = use the relative EDGE_THICKNESS
+     inline constexpr float   EDGE_HEIGHT          = 0.0f; // 0 = the soft edge, no lens
+     inline constexpr float   FRESNEL_REFLECTION   = 0.0f;
++    inline constexpr float   LENS_CURVE           = 0.0f; // 0 = the Snell rim
++    inline constexpr float   RIM_RING             = 0.0f;
++    inline constexpr float   LENS_SMOOTH          = 1.0f; // 0 = one sample per channel
+     inline constexpr int64_t TINT_COLOR           = 0x8899aa22;
+     inline constexpr float   LENS_DISTORTION      = 0.5f;
+     inline constexpr float   REFRACTION_FLOW      = 0.0f;
+diff --git a/src/GlassRenderer.cpp b/src/GlassRenderer.cpp
+index 0a3a19e..e23a4f0 100644
+--- a/src/GlassRenderer.cpp
++++ b/src/GlassRenderer.cpp
+@@ -614,6 +614,11 @@ void applyGlassEffect(Render::CRenderContext& ctx,
+         glUniform1f(uniforms.lensHeightPx, edgeHeightValue * monitorScale);
+         glUniform1f(uniforms.lensReflection, reflection > 0.0f ? std::min(reflection, 1.0f) : 0.0f);
+         glUniform1f(uniforms.lensReflectionReachPx, LENS_REFLECTION_REACH_PX);
++        const float curve = resolvePresetFloat(resolveContext, &SPresetValues::lensCurve, &SOverridableConfig::lensCurve);
++        const float ring  = resolvePresetFloat(resolveContext, &SPresetValues::rimRing, &SOverridableConfig::rimRing);
++        glUniform1f(uniforms.lensCurve, curve > 0.0f ? std::min(curve, 4.0f) : 0.0f);
++        glUniform1f(uniforms.rimRing, ring > 0.0f ? std::min(ring, 2.0f) : 0.0f);
++        glUniform1f(uniforms.lensSmooth, resolvePresetFloat(resolveContext, &SPresetValues::lensSmooth, &SOverridableConfig::lensSmooth, GlobalDefaults::LENS_SMOOTH) > 0.0f ? 1.0f : 0.0f);
+     }
+ 
+     if (features & GLASS_FEATURE_FOCUS_LIGHT) {
+diff --git a/src/PluginConfig.cpp b/src/PluginConfig.cpp
+index b99e64f..65366eb 100644
+--- a/src/PluginConfig.cpp
++++ b/src/PluginConfig.cpp
+@@ -123,6 +123,9 @@ void registerConfig(HANDLE handle) {
+     addConfigValue<Config::Values::Float>(handle, ConfigKeys::EDGE_THICKNESS_PX, Config::FLOAT{GlobalDefaults::EDGE_THICKNESS_PX});
+     addConfigValue<Config::Values::Float>(handle, ConfigKeys::EDGE_HEIGHT, Config::FLOAT{GlobalDefaults::EDGE_HEIGHT});
+     addConfigValue<Config::Values::Float>(handle, ConfigKeys::FRESNEL_REFLECTION, Config::FLOAT{GlobalDefaults::FRESNEL_REFLECTION});
++    addConfigValue<Config::Values::Float>(handle, ConfigKeys::LENS_CURVE, Config::FLOAT{GlobalDefaults::LENS_CURVE});
++    addConfigValue<Config::Values::Float>(handle, ConfigKeys::RIM_RING, Config::FLOAT{GlobalDefaults::RIM_RING});
++    addConfigValue<Config::Values::Float>(handle, ConfigKeys::LENS_SMOOTH, Config::FLOAT{GlobalDefaults::LENS_SMOOTH});
+     addConfigValue<Config::Values::Int>(handle, ConfigKeys::TINT_COLOR, Config::INTEGER{GlobalDefaults::TINT_COLOR});
+     addConfigValue<Config::Values::Float>(handle, ConfigKeys::LENS_DISTORTION, Config::FLOAT{GlobalDefaults::LENS_DISTORTION});
+     addConfigValue<Config::Values::Float>(handle, ConfigKeys::BRIGHTNESS, Config::FLOAT{SENTINEL_FLOAT});
+@@ -163,6 +166,9 @@ void registerConfig(HANDLE handle) {
+     addConfigValue<Config::Values::Float>(handle, ConfigKeys::DARK_EDGE_THICKNESS_PX, Config::FLOAT{SENTINEL_FLOAT});
+     addConfigValue<Config::Values::Float>(handle, ConfigKeys::DARK_EDGE_HEIGHT, Config::FLOAT{SENTINEL_FLOAT});
+     addConfigValue<Config::Values::Float>(handle, ConfigKeys::DARK_FRESNEL_REFLECTION, Config::FLOAT{SENTINEL_FLOAT});
++    addConfigValue<Config::Values::Float>(handle, ConfigKeys::DARK_LENS_CURVE, Config::FLOAT{SENTINEL_FLOAT});
++    addConfigValue<Config::Values::Float>(handle, ConfigKeys::DARK_RIM_RING, Config::FLOAT{SENTINEL_FLOAT});
++    addConfigValue<Config::Values::Float>(handle, ConfigKeys::DARK_LENS_SMOOTH, Config::FLOAT{SENTINEL_FLOAT});
+     addConfigValue<Config::Values::Int>(handle, ConfigKeys::DARK_TINT_COLOR, Config::INTEGER{SENTINEL_INT});
+     addConfigValue<Config::Values::Float>(handle, ConfigKeys::DARK_LENS_DISTORTION, Config::FLOAT{SENTINEL_FLOAT});
+     addConfigValue<Config::Values::Float>(handle, ConfigKeys::DARK_BRIGHTNESS, Config::FLOAT{SENTINEL_FLOAT});
+@@ -203,6 +209,9 @@ void registerConfig(HANDLE handle) {
+     addConfigValue<Config::Values::Float>(handle, ConfigKeys::LIGHT_EDGE_THICKNESS_PX, Config::FLOAT{SENTINEL_FLOAT});
+     addConfigValue<Config::Values::Float>(handle, ConfigKeys::LIGHT_EDGE_HEIGHT, Config::FLOAT{SENTINEL_FLOAT});
+     addConfigValue<Config::Values::Float>(handle, ConfigKeys::LIGHT_FRESNEL_REFLECTION, Config::FLOAT{SENTINEL_FLOAT});
++    addConfigValue<Config::Values::Float>(handle, ConfigKeys::LIGHT_LENS_CURVE, Config::FLOAT{SENTINEL_FLOAT});
++    addConfigValue<Config::Values::Float>(handle, ConfigKeys::LIGHT_RIM_RING, Config::FLOAT{SENTINEL_FLOAT});
++    addConfigValue<Config::Values::Float>(handle, ConfigKeys::LIGHT_LENS_SMOOTH, Config::FLOAT{SENTINEL_FLOAT});
+     addConfigValue<Config::Values::Int>(handle, ConfigKeys::LIGHT_TINT_COLOR, Config::INTEGER{SENTINEL_INT});
+     addConfigValue<Config::Values::Float>(handle, ConfigKeys::LIGHT_LENS_DISTORTION, Config::FLOAT{SENTINEL_FLOAT});
+     addConfigValue<Config::Values::Float>(handle, ConfigKeys::LIGHT_BRIGHTNESS, Config::FLOAT{SENTINEL_FLOAT});
+@@ -261,6 +270,7 @@ static void initOverridablePointers(HANDLE handle, SOverridableConfig& layer,
+                                     const char* glassOpacity, const char* edgeThickness,
+                                     const char* edgeThicknessPx,
+                                     const char* edgeHeight, const char* fresnelReflection,
++                                    const char* lensCurve, const char* rimRing, const char* lensSmooth,
+                                     const char* tintColor, const char* lensDistortion,
+                                     const char* brightness, const char* contrast,
+                                     const char* saturation, const char* vibrancy,
+@@ -287,6 +297,9 @@ static void initOverridablePointers(HANDLE handle, SOverridableConfig& layer,
+     layer.edgeThicknessPx     = getStaticPtr<Config::FLOAT>(handle, edgeThicknessPx);
+     layer.edgeHeight          = getStaticPtr<Config::FLOAT>(handle, edgeHeight);
+     layer.fresnelReflection   = getStaticPtr<Config::FLOAT>(handle, fresnelReflection);
++    layer.lensCurve           = getStaticPtr<Config::FLOAT>(handle, lensCurve);
++    layer.rimRing             = getStaticPtr<Config::FLOAT>(handle, rimRing);
++    layer.lensSmooth          = getStaticPtr<Config::FLOAT>(handle, lensSmooth);
+     layer.tintColor           = getStaticPtr<Config::INTEGER>(handle, tintColor);
+     layer.lensDistortion      = getStaticPtr<Config::FLOAT>(handle, lensDistortion);
+     layer.brightness          = getStaticPtr<Config::FLOAT>(handle, brightness);
+@@ -360,6 +373,7 @@ void initConfigPointers(HANDLE handle, SPluginConfig& config) {
+         ConfigKeys::GLASS_OPACITY, ConfigKeys::EDGE_THICKNESS,
+         ConfigKeys::EDGE_THICKNESS_PX,
+         ConfigKeys::EDGE_HEIGHT, ConfigKeys::FRESNEL_REFLECTION,
++        ConfigKeys::LENS_CURVE, ConfigKeys::RIM_RING, ConfigKeys::LENS_SMOOTH,
+         ConfigKeys::TINT_COLOR, ConfigKeys::LENS_DISTORTION,
+         ConfigKeys::BRIGHTNESS, ConfigKeys::CONTRAST,
+         ConfigKeys::SATURATION, ConfigKeys::VIBRANCY,
+@@ -382,6 +396,7 @@ void initConfigPointers(HANDLE handle, SPluginConfig& config) {
+         ConfigKeys::DARK_GLASS_OPACITY, ConfigKeys::DARK_EDGE_THICKNESS,
+         ConfigKeys::DARK_EDGE_THICKNESS_PX,
+         ConfigKeys::DARK_EDGE_HEIGHT, ConfigKeys::DARK_FRESNEL_REFLECTION,
++        ConfigKeys::DARK_LENS_CURVE, ConfigKeys::DARK_RIM_RING, ConfigKeys::DARK_LENS_SMOOTH,
+         ConfigKeys::DARK_TINT_COLOR, ConfigKeys::DARK_LENS_DISTORTION,
+         ConfigKeys::DARK_BRIGHTNESS, ConfigKeys::DARK_CONTRAST,
+         ConfigKeys::DARK_SATURATION, ConfigKeys::DARK_VIBRANCY,
+@@ -404,6 +419,7 @@ void initConfigPointers(HANDLE handle, SPluginConfig& config) {
+         ConfigKeys::LIGHT_GLASS_OPACITY, ConfigKeys::LIGHT_EDGE_THICKNESS,
+         ConfigKeys::LIGHT_EDGE_THICKNESS_PX,
+         ConfigKeys::LIGHT_EDGE_HEIGHT, ConfigKeys::LIGHT_FRESNEL_REFLECTION,
++        ConfigKeys::LIGHT_LENS_CURVE, ConfigKeys::LIGHT_RIM_RING, ConfigKeys::LIGHT_LENS_SMOOTH,
+         ConfigKeys::LIGHT_TINT_COLOR, ConfigKeys::LIGHT_LENS_DISTORTION,
+         ConfigKeys::LIGHT_BRIGHTNESS, ConfigKeys::LIGHT_CONTRAST,
+         ConfigKeys::LIGHT_SATURATION, ConfigKeys::LIGHT_VIBRANCY,
+@@ -437,6 +453,9 @@ static float* presetFloatField(SPresetValues& values, std::string_view key) {
+     if (key == "edge_thickness_px")    return &values.edgeThicknessPx;
+     if (key == "edge_height")          return &values.edgeHeight;
+     if (key == "fresnel_reflection")   return &values.fresnelReflection;
++    if (key == "lens_curve")           return &values.lensCurve;
++    if (key == "rim_ring")             return &values.rimRing;
++    if (key == "lens_smooth")          return &values.lensSmooth;
+     if (key == "lens_distortion")      return &values.lensDistortion;
+     if (key == "brightness")           return &values.brightness;
+     if (key == "contrast")             return &values.contrast;
+@@ -487,6 +506,9 @@ static void mergePresetValues(SPresetValues& target, const SPresetValues& overri
+     mergeFloat(target.edgeThicknessPx, overrides.edgeThicknessPx);
+     mergeFloat(target.edgeHeight, overrides.edgeHeight);
+     mergeFloat(target.fresnelReflection, overrides.fresnelReflection);
++    mergeFloat(target.lensCurve, overrides.lensCurve);
++    mergeFloat(target.rimRing, overrides.rimRing);
++    mergeFloat(target.lensSmooth, overrides.lensSmooth);
+     mergeInt(target.tintColor, overrides.tintColor);
+     mergeFloat(target.lensDistortion, overrides.lensDistortion);
+     mergeFloat(target.brightness, overrides.brightness);
+diff --git a/src/PluginConfig.hpp b/src/PluginConfig.hpp
+index 9039ce9..4c2660c 100644
+--- a/src/PluginConfig.hpp
++++ b/src/PluginConfig.hpp
+@@ -113,6 +113,9 @@ inline constexpr auto EDGE_THICKNESS       = "plugin:hyprglass:edge_thickness";
+ inline constexpr auto EDGE_THICKNESS_PX    = "plugin:hyprglass:edge_thickness_px";
+ inline constexpr auto EDGE_HEIGHT          = "plugin:hyprglass:edge_height";
+ inline constexpr auto FRESNEL_REFLECTION   = "plugin:hyprglass:fresnel_reflection";
++inline constexpr auto LENS_CURVE           = "plugin:hyprglass:lens_curve";
++inline constexpr auto RIM_RING             = "plugin:hyprglass:rim_ring";
++inline constexpr auto LENS_SMOOTH          = "plugin:hyprglass:lens_smooth";
+ inline constexpr auto TINT_COLOR           = "plugin:hyprglass:tint_color";
+ inline constexpr auto LENS_DISTORTION      = "plugin:hyprglass:lens_distortion";
+ inline constexpr auto BRIGHTNESS           = "plugin:hyprglass:brightness";
+@@ -190,6 +193,9 @@ inline constexpr auto DARK_EDGE_THICKNESS       = "plugin:hyprglass:dark:edge_th
+ inline constexpr auto DARK_EDGE_THICKNESS_PX    = "plugin:hyprglass:dark:edge_thickness_px";
+ inline constexpr auto DARK_EDGE_HEIGHT          = "plugin:hyprglass:dark:edge_height";
+ inline constexpr auto DARK_FRESNEL_REFLECTION   = "plugin:hyprglass:dark:fresnel_reflection";
++inline constexpr auto DARK_LENS_CURVE           = "plugin:hyprglass:dark:lens_curve";
++inline constexpr auto DARK_RIM_RING             = "plugin:hyprglass:dark:rim_ring";
++inline constexpr auto DARK_LENS_SMOOTH          = "plugin:hyprglass:dark:lens_smooth";
+ inline constexpr auto DARK_TINT_COLOR           = "plugin:hyprglass:dark:tint_color";
+ inline constexpr auto DARK_LENS_DISTORTION      = "plugin:hyprglass:dark:lens_distortion";
+ inline constexpr auto DARK_BRIGHTNESS           = "plugin:hyprglass:dark:brightness";
+@@ -230,6 +236,9 @@ inline constexpr auto LIGHT_EDGE_THICKNESS       = "plugin:hyprglass:light:edge_
+ inline constexpr auto LIGHT_EDGE_THICKNESS_PX    = "plugin:hyprglass:light:edge_thickness_px";
+ inline constexpr auto LIGHT_EDGE_HEIGHT          = "plugin:hyprglass:light:edge_height";
+ inline constexpr auto LIGHT_FRESNEL_REFLECTION   = "plugin:hyprglass:light:fresnel_reflection";
++inline constexpr auto LIGHT_LENS_CURVE           = "plugin:hyprglass:light:lens_curve";
++inline constexpr auto LIGHT_RIM_RING             = "plugin:hyprglass:light:rim_ring";
++inline constexpr auto LIGHT_LENS_SMOOTH          = "plugin:hyprglass:light:lens_smooth";
+ inline constexpr auto LIGHT_TINT_COLOR           = "plugin:hyprglass:light:tint_color";
+ inline constexpr auto LIGHT_LENS_DISTORTION      = "plugin:hyprglass:light:lens_distortion";
+ inline constexpr auto LIGHT_BRIGHTNESS           = "plugin:hyprglass:light:brightness";
+@@ -273,6 +282,9 @@ struct SOverridableConfig {
+     Config::FLOAT* const*   edgeThicknessPx     = nullptr;
+     Config::FLOAT* const*   edgeHeight          = nullptr;
+     Config::FLOAT* const*   fresnelReflection   = nullptr;
++    Config::FLOAT* const*   lensCurve           = nullptr;
++    Config::FLOAT* const*   rimRing             = nullptr;
++    Config::FLOAT* const*   lensSmooth          = nullptr;
+     Config::INTEGER* const* tintColor           = nullptr;
+     Config::FLOAT* const*   lensDistortion      = nullptr;
+     Config::FLOAT* const*   brightness          = nullptr;
+@@ -315,6 +327,9 @@ struct SPresetValues {
+     float   edgeThicknessPx    = static_cast<float>(SENTINEL_FLOAT);
+     float   edgeHeight         = static_cast<float>(SENTINEL_FLOAT);
+     float   fresnelReflection  = static_cast<float>(SENTINEL_FLOAT);
++    float   lensCurve          = static_cast<float>(SENTINEL_FLOAT);
++    float   rimRing            = static_cast<float>(SENTINEL_FLOAT);
++    float   lensSmooth         = static_cast<float>(SENTINEL_FLOAT);
+     int64_t tintColor          = SENTINEL_INT;
+     float   lensDistortion     = static_cast<float>(SENTINEL_FLOAT);
+     float   brightness         = static_cast<float>(SENTINEL_FLOAT);
+diff --git a/src/ShaderManager.cpp b/src/ShaderManager.cpp
+index 68ed282..d009a4e 100644
+--- a/src/ShaderManager.cpp
++++ b/src/ShaderManager.cpp
+@@ -83,6 +83,9 @@ bool CShaderManager::compileGlassProgram(SGlassProgram& glass, GlassFeatureMask
+     glassUniforms.glassUVOffset       = glGetUniformLocation(program, "glassUVOffset");
+     glassUniforms.lensHeightPx          = glGetUniformLocation(program, "lensHeightPx");
+     glassUniforms.lensReflection        = glGetUniformLocation(program, "lensReflection");
++    glassUniforms.lensCurve             = glGetUniformLocation(program, "lensCurve");
++    glassUniforms.rimRing               = glGetUniformLocation(program, "rimRing");
++    glassUniforms.lensSmooth            = glGetUniformLocation(program, "lensSmooth");
+     glassUniforms.lensReflectionReachPx = glGetUniformLocation(program, "lensReflectionReachPx");
+     glassUniforms.focusLight            = glGetUniformLocation(program, "focusLight");
+     glassUniforms.focusLightColor       = glGetUniformLocation(program, "focusLightColor");
+diff --git a/src/ShaderManager.hpp b/src/ShaderManager.hpp
+index 4f22892..d8e7b2d 100644
+--- a/src/ShaderManager.hpp
++++ b/src/ShaderManager.hpp
+@@ -67,6 +67,9 @@ struct SGlassUniforms {
+     // GLASS_FEATURE_LENS_EDGE variant only; -1 (uploads ignored) in every other program.
+     GLint lensHeightPx = -1;
+     GLint lensReflection = -1;
++    GLint lensCurve = -1;
++    GLint rimRing = -1;
++    GLint lensSmooth = -1;
+     GLint lensReflectionReachPx = -1;
+ 
+     // GLASS_FEATURE_FOCUS_LIGHT variant only.
+diff --git a/src/Shaders.hpp b/src/Shaders.hpp
+index 66ce430..ad656d7 100644
+--- a/src/Shaders.hpp
++++ b/src/Shaders.hpp
+@@ -109,6 +109,9 @@ uniform vec2 sampleUVScale;
+ uniform float lensHeightPx;          // edge_height in framebuffer px, > 0
+ uniform float lensReflection;        // fresnel_reflection, 0..1
+ uniform float lensReflectionReachPx; // farthest the rim mirrors outside the glass, inside the sample padding
++uniform float lensCurve;             // lens_curve: 0 = Snell rim, > 0 = flat-top curve power
++uniform float rimRing;               // rim_ring: strength of the lit 1 px edge ring
++uniform float lensSmooth;            // lens_smooth: 1 = average the squeezed footprint, 0 = one sample
+ 
+ const float LENS_IOR = 1.5;
+ // refractive index spread per unit of chromatic_aberration: red below LENS_IOR, blue above
+@@ -460,6 +463,7 @@ void main() {
+     vec2  lensNormal    = vec2(0.0, 1.0); // (inward, up)
+     float lensSurfacePx = 0.0;            // glass height over the backdrop here
+     float lensCornerWeight = 1.0;
++    float lensFootprintPx  = 1.0; // backdrop px one output px covers along lensInward
+     if (inRim) {
+         float u    = 1.0 - rimDepthPx / bezelWidthPx; // 1 at the edge, 0 at the rim's inner side
+         float rise = sqrt(max(1.0 - u * u, 0.0));
+@@ -486,6 +490,26 @@ void main() {
+             offsetR = inwardStep * lensBendPx(lensNormal, lensSurfacePx, max(LENS_IOR - spread, 1.0), gain, bezelWidthPx);
+             offsetB = inwardStep * lensBendPx(lensNormal, lensSurfacePx, LENS_IOR + spread, gain, bezelWidthPx);
+         }
++
++        // Flat-top lens after arya3d/liquid-glass-webgpu (MIT): the sample is scaled toward
++        // the centre by sin(depth^p * pi/2), so the rim shows the interior squeezed in.
++        if (lensCurve > 0.0) {
++            float depth = clamp(rimDepthPx / bezelWidthPx, 0.0, 1.0);
++            float bend  = pow(depth, lensCurve) * 1.5707963;
++#ifdef HYPRGLASS_FEATURE_CONTOUR
++            vec2 pullPx = lensInward * lensHeightPx; // a traced outline has no centre: edge_height is the reach
++#else
++            vec2 pullPx = -(glassUV - 0.5) * glassBoxSizePx;
++#endif
++            vec2  pull   = pullPx * refractionStrength * lensCornerWeight * invFullSize;
++            float spread = chromaticAberration * 0.02;
++            float reach  = length(pullPx) * refractionStrength * lensCornerWeight;
++            float dBend  = lensCurve * pow(max(depth, 1e-3), lensCurve - 1.0) * 1.5707963 / bezelWidthPx;
++            lensFootprintPx = clamp(abs(1.0 - reach * cos(bend) * dBend), 1.0, 24.0);
++            offsetG = pull * (1.0 - sin(bend));
++            offsetR = pull * (1.0 - sin(bend * (1.0 - spread)));
++            offsetB = pull * (1.0 - sin(bend * (1.0 + spread)));
++        }
+     }
+ #else
+     // ========================================
+@@ -565,6 +589,21 @@ void main() {
+         color = sampleBlurred(uvG).rgb;
+     }
+ 
++#ifdef HYPRGLASS_FEATURE_LENS_EDGE
++    // The curve squeezes the backdrop: average each pixel's footprint so fine detail does not alias.
++    if (lensCurve > 0.0 && lensSmooth > 0.5 && inRim && lensFootprintPx > 1.01) {
++        vec2 stepUV = lensInward * (lensFootprintPx / 6.0) * invFullSize;
++        vec3 acc = vec3(0.0);
++        for (int i = 0; i < 6; i++) {
++            vec2 j = stepUV * (float(i) - 2.5);
++            acc.r += sampleBlurred(uvR + j).r;
++            acc.g += sampleBlurred(uvG + j).g;
++            acc.b += sampleBlurred(uvB + j).b;
++        }
++        color = acc / 6.0;
++    }
++#endif
++
+ #ifdef HYPRGLASS_FEATURE_FROST
+     // Frosted glass (frost): the backdrop was blurred further above; it also gets
+     // a little more colour and depth, before the theme's tone mapping below.
+@@ -628,6 +667,14 @@ void main() {
+         float amount   = clamp(lensReflection * fresnel * seen.a * lensCornerWeight, 0.0, 1.0);
+         color = mix(color, seen.rgb / max(seen.a, 0.001), amount);
+     }
++
++    // Lit 1 px ring on the outline, brightest facing a key light from the top left.
++    if (rimRing > 0.001) {
++        float ring   = smoothstep(-1.8, -1.0, bevelSdf) * (1.0 - smoothstep(-0.6, 0.2, bevelSdf));
++        float facing = max(dot(-lensInward, normalize(vec2(-0.3, -1.0))), 0.0);
++        float lit    = 0.12 + 0.88 * facing * facing; // a highlight toward the light, a faint line away from it
++        color = mix(color, vec3(1.0), clamp(rimRing * ring * lit, 0.0, 1.0));
++    }
+ #endif
+ 
+     // grain-free copy for the rim tints, so the grain does not speckle their hue
