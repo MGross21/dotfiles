@@ -6,10 +6,10 @@
 }:
 let
   cfg = config.llm;
-  modelFile = "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf";
-  modelUrl = "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/resolve/a483e9e6cbd595906af30beda3187c2663a1118c/${modelFile}";
+  modelFile = "Inkling-2-Mini-UD-Q3_K_XL.gguf";
+  modelUrl = "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/resolve/8078d149286eec7193795413b9e0643da6d11fa1/${modelFile}";
   modelSha256 = builtins.convertHash {
-    hash = "sha256-ZJ11CFB7hGOHMsT1LCTIsVhDxtyi8/95OuB8FKZ+u7M=";
+    hash = "sha256-4tA+jJKsIc/w4zCblfQN/SfRglGE8NK8Cdskl5cnNjk=";
     toHashFormat = "base16";
   };
   fetchModel = pkgs.writeShellApplication {
@@ -126,9 +126,9 @@ in
       readOnly = true;
       description = "Identifier, display name and context window of the served model.";
       default = {
-        id = "qwen3.6-35b-a3b";
-        name = "Qwen3.6 35B-A3B";
-        contextWindow = 65536;
+        id = "inkling-2-mini";
+        name = "Inkling 2 Mini";
+        contextWindow = 32768;
       };
     };
   };
