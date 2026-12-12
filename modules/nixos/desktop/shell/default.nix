@@ -170,6 +170,14 @@ let
           })\n"
         ) layers
       )
+      + "hl.window_rule(${
+        lua {
+          name = "wr-vicinae-glass";
+          match.class = "^vicinae$";
+          opacity = "0.88";
+          tag = "+hyprglass_preset_panel";
+        }
+      })\n"
     );
 
   shellSource = builtins.path {

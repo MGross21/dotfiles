@@ -4,10 +4,11 @@ let
 in
 lib.mkIf config.desktop.shell.enable {
   home-manager.sharedModules = [
-    {
+    (hm: {
       programs.vicinae = {
         enable = true;
         systemd.enable = true;
+        mutableSettings = true;
         themes.dotfiles = {
           meta = {
             version = 1;
@@ -64,8 +65,33 @@ lib.mkIf config.desktop.shell.enable {
             };
           };
           favorites = [ "clipboard:history" ];
+          providers.files.preferences =
+            let
+              home = hm.config.home.homeDirectory;
+            in
+            {
+              indexingPaths = [ home ];
+              # Exact absolute directories; vicinae has no extension or glob excludes.
+              excludedIndexingPaths = map (p: "${home}/${p}") [
+                ".codex/.tmp"
+                ".config/Code"
+                ".config/chromium-headless"
+                ".config/discord"
+                ".config/discordcanary"
+                ".config/mozilla"
+                ".cursor"
+                ".cursor-server"
+                ".local/share/Steam"
+                ".local/share/nvim"
+                ".local/share/uv"
+                ".local/share/waydroid"
+                ".mozilla"
+                ".vscode"
+                ".vscode-server"
+              ];
+            };
         };
       };
-    }
+    })
   ];
 }
