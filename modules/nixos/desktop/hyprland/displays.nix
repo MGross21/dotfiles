@@ -32,6 +32,14 @@ lib.mkIf (config.desktop.enable && config.desktop.environment == "hyprland") {
     pkgs.wdisplays
   ];
 
+  desktop.vicinae.scripts = lib.genAttrs' [ "extend" "present" "internal" "external" ] (mode: {
+    name = "display-${mode}";
+    value = {
+      title = "Display: ${lib.toSentenceCase mode}";
+      text = "exec ${lib.getExe displayMode} ${mode}";
+    };
+  });
+
   home-manager.sharedModules = [
     {
       # First matching profile wins on hotplug; later ones are only reached via display-mode.

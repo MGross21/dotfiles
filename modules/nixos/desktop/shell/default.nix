@@ -232,6 +232,24 @@ in
 
     environment.systemPackages = [ shellctl ];
 
+    desktop.vicinae.scripts =
+      lib.mapAttrs
+        (cmd: title: {
+          inherit title;
+          mode = "compact";
+          text = ''printf '${title}: %s\n' "$(${lib.getExe shellctl} ${cmd} toggle)"'';
+        })
+        {
+          dnd = "Do Not Disturb";
+          caffeine = "Caffeine";
+        }
+      // {
+        bar = {
+          title = "Toggle Bar";
+          text = "${lib.getExe shellctl} bar";
+        };
+      };
+
     desktop.idle.lockWrappers = [ (lib.getExe quietNotifications) ];
 
     environment.etc = {
