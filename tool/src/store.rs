@@ -1,6 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io::Read;
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -65,6 +66,43 @@ impl Store {
             .lines()
             .map(str::to_owned)
             .collect())
+    }
+
+    pub fn rewrite(&self, s: &str) -> String {
+        s.replace(NIX_STORE, &self.root_str)
+    }
+
+    pub fn put_generated(
+        &self,
+        base: &str,
+        destination: &str,
+        text: &str,
+        executable: bool,
+    ) -> Result<bool> {
+        if self.present(base) {
+            return Ok(false);
+        }
+        let tmp = self.root.join(format!(".tmp-{base}"));
+        if fs::symlink_metadata(&tmp).is_ok() {
+            remove_tree(&tmp)?;
+        }
+        let file = if destination.is_empty() {
+            tmp.clone()
+        } else {
+            let f = tmp.join(destination.trim_start_matches('/'));
+            fs::create_dir_all(f.parent().context("destination parent")?)?;
+            f
+        };
+        fs::write(&file, self.rewrite(text))?;
+        fs::set_permissions(
+            &file,
+            fs::Permissions::from_mode(if executable { 0o755 } else { 0o644 }),
+        )?;
+        make_readonly(&tmp)?;
+        let refs: Vec<String> = scan_refs(text).into_iter().filter(|r| r != base).collect();
+        fs::write(self.meta(base), refs.join("\n"))?;
+        fs::rename(&tmp, self.path(base))?;
+        Ok(true)
     }
 
     pub fn closure(&self, roots: &[String]) -> Result<HashSet<String>> {
@@ -337,3 +375,28 @@ fn par_map<T: Sync, U: Send>(items: &[T], jobs: usize, f: impl Fn(&T) -> U + Syn
         .map(Option::unwrap)
         .collect()
 }
+
+pub fn scan_refs(text: &str) -> Vec<String> {
+    let prefix = format!("{NIX_STORE}/");
+    let bytes = text.as_bytes();
+    let mut out: Vec<String> = memchr::memmem::find_iter(bytes, prefix.as_bytes())
+        .filter_map(|i| {
+            let rest = &bytes[i + prefix.len()..];
+            let hash_ok = rest.len() > 33
+                && rest[..32].iter().all(|c| NIXBASE32.contains(c))
+                && rest[32] == b'-';
+            hash_ok.then(|| {
+                let end = rest[33..]
+                    .iter()
+                    .position(|c| !(c.is_ascii_alphanumeric() || b"+._?=-".contains(c)))
+                    .map_or(rest.len(), |p| p + 33);
+                String::from_utf8_lossy(&rest[..end]).into_owned()
+            })
+        })
+        .collect();
+    out.sort();
+    out.dedup();
+    out
+}
+
+const NIXBASE32: &[u8] = b"0123456789abcdfghijklmnpqrsvwxyz";

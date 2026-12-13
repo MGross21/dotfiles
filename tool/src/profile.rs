@@ -27,6 +27,10 @@ impl Profiles {
         Ok(gens)
     }
 
+    pub fn current_dir(&self) -> PathBuf {
+        self.dir.join("current")
+    }
+
     pub fn current(&self) -> Option<u32> {
         fs::read_link(self.dir.join("current"))
             .ok()?
@@ -49,6 +53,15 @@ impl Profiles {
     }
 
     pub fn switch(&self, store: &Store, roots: &[String]) -> Result<(u32, u64)> {
+        self.switch_with(store, roots, &[])
+    }
+
+    pub fn switch_with(
+        &self,
+        store: &Store,
+        roots: &[String],
+        also_live: &[String],
+    ) -> Result<(u32, u64)> {
         let n = self.generations()?.last().map_or(1, |g| g + 1);
         let gen_dir = self.dir.join("gens").join(n.to_string());
         fs::create_dir(&gen_dir)?;
@@ -60,7 +73,8 @@ impl Profiles {
                     .with_context(|| format!("linking {r}"))?;
             }
         }
-        fs::write(self.roots_file(n), roots.join("\n"))?;
+        let live: Vec<&str> = roots.iter().chain(also_live).map(String::as_str).collect();
+        fs::write(self.roots_file(n), live.join("\n"))?;
         self.set_current(n)?;
         Ok((n, conflicts))
     }

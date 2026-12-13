@@ -25,47 +25,64 @@ jobs:
           [ ! -e /nix ]
 
       - name: Build optstore
-        run: cargo build --release --manifest-path tool/Cargo.toml
+        run: |
+          cargo build --release --manifest-path tool/Cargo.toml
+          echo "$PWD/tool/target/release" >>"$GITHUB_PATH"
 
       - name: Bootstrap evaluator
         run: |
           sudo mkdir /opt/store && sudo chown "$USER" /opt/store
-          time tool/target/release/optstore fetch "$NIX_BOOTSTRAP"
+          optstore fetch "$NIX_BOOTSTRAP"
 
-      - name: Evaluate mac host with relocated nix
+      - name: Evaluate work manifest with relocated nix
         env:
           NIX_CONFIG: access-tokens = github.com=${{ github.token }}
         run: |
           nix="/opt/store/${NIX_BOOTSTRAP#/nix/store/}/bin/nix"
           time "$nix" --extra-experimental-features 'nix-command flakes' eval \
-            --store 'dummy://?read-only=false&store=/nix/store' --raw \
-            .#darwinConfigurations.mac.config.home-manager.users.mgross.home.packages \
-            --apply 'ps: builtins.concatStringsSep "\n" (map (p: p.outPath) ps)' >host.txt
-          echo "host packages: $(wc -l <host.txt)"
+            --store 'dummy://?read-only=false&store=/nix/store' --json \
+            .#darwinConfigurations.work \
+            --apply "c: (c.extendModules { modules = [ { user.name = \"$USER\"; } ]; }).config.optstore.manifest" \
+            >manifest.json
+          ls -la manifest.json
 
-      - name: Install host packages
-        run: time tool/target/release/optstore switch --keep-going - <host.txt
-
-      - name: Core checks
+      - name: Apply
         run: |
-          { cat host.txt; echo; echo "$NIX_BOOTSTRAP"; } >/opt/store/.roots
-          bash spike/test.sh /opt/store
+          echo "pre-existing" >~/.zshrc
+          time optstore apply --no-brew manifest.json
 
-      - name: Run every host binary
-        if: always()
-        run: bash spike/smoke.sh /opt/store
-
-      - name: Profile on PATH
+      - name: Interactive zsh loads cleanly
         if: always()
         run: |
-          env -i HOME="$HOME" PATH="$HOME/.local/state/optstore/current/bin:/usr/bin:/bin" \
-            bash -c 'command -v rg nvim starship git; rg --version | head -1; nvim --version | head -1' </dev/null
+          prof="$HOME/.local/state/optstore/current/bin"
+          # shellcheck disable=SC2016
+          env -i HOME="$HOME" USER="$USER" TERM=xterm-256color PATH="$prof:/usr/bin:/bin:/usr/sbin:/sbin" \
+            "$prof/zsh" -i -c 'echo "zsh ok: $ZSH_VERSION"; command -v starship atuin zoxide direnv eza bat fzf' \
+            </dev/null 2>zsh.err
+          echo "--- stderr:"; cat zsh.err
+          if grep -qiE 'not found|no such file|error' zsh.err; then exit 1; fi
 
-      - name: Rollback and gc
+      - name: Home and system state
         if: always()
         run: |
-          o=tool/target/release/optstore
-          $o switch "$NIX_BOOTSTRAP"
-          $o rollback
-          $o gc --keep 1
+          prof="$HOME/.local/state/optstore/current/bin"
+          echo "backup: $(cat ~/.zshrc.optstore-backup)"
+          echo "git email: $("$prof/git" config --global user.email)"
+          "$prof/starship" prompt >/dev/null && echo "starship prompt ok"
+          echo "dark mode: $(defaults read -g AppleInterfaceStyle)"
+          echo "fonts: $(find ~/Library/Fonts/optstore -type f | wc -l)"
+          echo "agents:"; ls ~/Library/LaunchAgents; launchctl list | grep -E 'aerospace|jankyborders|tldr' || true
+          dangling=0
+          while read -r p; do
+            [ -e "$p" ] || { echo "dangling $p"; dangling=$((dangling + 1)); }
+          done < <(grep -rhoE '/opt/store/[a-z0-9]{32}-[A-Za-z0-9+._?=-]+' ~/.config ~/.zshrc ~/.zshenv ~/Library/LaunchAgents | sort -u)
+          echo "dangling store refs: $dangling; leftover /nix/store refs: $(grep -rl /nix/store ~/.config ~/.zshrc ~/.zshenv ~/Library/LaunchAgents | wc -l)"
+          [ "$dangling" -eq 0 ]
+
+      - name: Reapply, rollback, gc
+        if: always()
+        run: |
+          optstore apply --no-brew manifest.json 2>&1 | grep -E 'home:|generation'
+          optstore rollback
+          optstore gc --keep 2
           du -sh /opt/store

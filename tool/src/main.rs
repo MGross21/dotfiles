@@ -1,3 +1,4 @@
+mod apply;
 mod nar;
 mod narinfo;
 mod nixbase32;
@@ -20,6 +21,7 @@ const USAGE: &str = "usage:
   optstore fetch [--keep-going] PATH...|-   fetch closures into the store
   optstore switch [--keep-going] PATH...|-  fetch, then make a new profile generation of PATHs
   optstore rollback                         point the profile at the previous generation
+  optstore apply [--no-brew] MANIFEST|-     switch to a manifest: packages, home files, agents, defaults, fonts, brew
   optstore gc [--keep N]                    drop old generations (default keep 3), delete unreachable paths
 
 env: OPTSTORE_STORE (/opt/store), OPTSTORE_STATE (~/.local/state/optstore),
@@ -40,6 +42,7 @@ fn main() -> Result<()> {
     }
     let cmd = args.remove(0);
     let keep_going = take_flag(&mut args, "--keep-going");
+    let no_brew = take_flag(&mut args, "--no-brew");
 
     let store = Store::open(&var("OPTSTORE_STORE", "/opt/store"))?;
     let state = env::var_os("OPTSTORE_STATE").map_or_else(
@@ -74,6 +77,19 @@ fn main() -> Result<()> {
                 roots.len()
             );
             println!("{}", state.join("current").display());
+        }
+        "apply" => {
+            let manifest = apply::Manifest::load(args.first().context("apply MANIFEST")?.as_ref())?;
+            let opts = apply::Options {
+                home: env::var_os("OPTSTORE_HOME")
+                    .or_else(|| env::var_os("HOME"))
+                    .map(PathBuf::from)
+                    .context("HOME unset")?,
+                brew: !no_brew,
+                macos: cfg!(target_os = "macos"),
+            };
+            let profiles = Profiles::open(&state)?;
+            apply::apply(&store, &fetcher()?, &profiles, &state, &manifest, &opts)?;
         }
         "rollback" => {
             eprintln!("now at generation {}", Profiles::open(&state)?.rollback()?);

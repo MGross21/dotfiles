@@ -7,7 +7,10 @@ let
   hostDirs = lib.attrNames (
     lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../hosts)
   );
-  darwinHosts = [ "mac" ];
+  darwinHosts = [
+    "mac"
+    "work"
+  ];
   nixosHosts = lib.subtractLists (darwinHosts ++ [ "installer" ]) hostDirs;
 
   mkInstaller =
