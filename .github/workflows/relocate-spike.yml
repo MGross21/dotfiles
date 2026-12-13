@@ -1,0 +1,54 @@
+name: relocate-spike
+
+on:
+  push:
+    branches: [spike/relocate]
+
+permissions:
+  contents: read
+
+jobs:
+  spike:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: DeterminateSystems/determinate-nix-action@v3
+
+      - name: Fetch closures from cache.nixos.org
+        run: |
+          nix build --no-link --print-out-paths \
+            nixpkgs#git nixpkgs#python3 nixpkgs#ripgrep nixpkgs#bat \
+            nixpkgs#neovim nixpkgs#starship nixpkgs#zsh nixpkgs#nix.out >roots.txt
+          nix eval --raw .#darwinConfigurations.mac.config.home-manager.users.mgross.programs.ripgrep.package.outPath >expected.txt
+          nix eval --json .#darwinConfigurations.mac.config.home-manager.users.mgross.home.packages \
+            --apply 'map (p: p.outPath)' | jq -r '.[]' >host.txt
+          xargs nix-store -r --max-jobs 0 --keep-going <host.txt >/dev/null 2>&1 || true
+          while read -r p; do [ -e "$p" ] && echo "$p"; done <host.txt >>roots.txt
+          echo "roots: $(wc -l <roots.txt) (host packages cached: $(grep -cxFf host.txt roots.txt)/$(wc -l <host.txt))"
+
+      - name: Relocate to /opt/store
+        run: |
+          sudo mkdir -p /opt/store && sudo chown "$USER" /opt/store
+          xargs bash spike/relocate.sh /opt/store <roots.txt
+          cp roots.txt /opt/store/.roots
+
+      - name: Uninstall Nix
+        run: sudo /nix/nix-installer uninstall --no-confirm
+
+      - name: Core checks
+        run: bash spike/test.sh /opt/store
+
+      - name: Run every host binary
+        run: bash spike/smoke.sh /opt/store
+
+      - name: Relocated nix evaluates this repo
+        run: |
+          n=$(grep -- '-nix-[0-9]' /opt/store/.roots | head -1)
+          got=$(env -i HOME="$HOME" PATH=/usr/bin:/bin XDG_CACHE_HOME="$(mktemp -d)" \
+            "/opt/store/${n#/nix/store/}/bin/nix" --extra-experimental-features 'nix-command flakes' eval \
+            --store 'dummy://?read-only=false&store=/nix/store' --raw \
+            .#darwinConfigurations.mac.config.home-manager.users.mgross.programs.ripgrep.package.outPath)
+          echo "expected $(cat expected.txt)"; echo "got      $got"
+          [ "$got" = "$(cat expected.txt)" ]
