@@ -34,22 +34,6 @@ let
   );
 in
 {
-  home.packages = [
-    (pkgs.runCommand "uvx-zsh-completion"
-      {
-        nativeBuildInputs = [
-          pkgs.uv
-          pkgs.installShellFiles
-        ];
-      }
-      ''
-        export HOME=$TMPDIR
-        unset SSL_CERT_FILE
-        installShellCompletion --cmd uvx --zsh <(uvx --generate-shell-completion zsh)
-      ''
-    )
-  ];
-
   home.sessionVariables = {
     EDITOR = "nvim";
     PAGER = "less";
@@ -212,6 +196,13 @@ in
     enableCompletion = true;
     # Dump is keyed on the user and system profiles so it regenerates after a switch.
     completionInit = ''
+      () {
+        local dir=$HOME/.cache/zsh/completions uvx=''${commands[uvx]:A}
+        [[ -n $uvx ]] || return
+        [[ -r $dir/.uvx && "$(<$dir/.uvx)" == "$uvx" ]] ||
+          { mkdir -p $dir && uvx --generate-shell-completion zsh >| $dir/_uvx && print -r -- $uvx >| $dir/.uvx }
+        fpath=($dir $fpath)
+      }
       autoload -Uz compinit
       _zcompdump=$HOME/.cache/zsh/zcompdump-${homeHash}-''${''${''${:-/run/current-system}:A:t}%%-*}
       if [[ -f $_zcompdump ]]; then
