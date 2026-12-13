@@ -41,12 +41,14 @@ jobs:
         run: bash spike/test.sh /opt/store
 
       - name: Run every host binary
+        if: always()
         run: bash spike/smoke.sh /opt/store
 
       - name: Relocated nix evaluates this repo
+        if: always()
         run: |
-          n=$(grep -- '-nix-[0-9]' /opt/store/.roots | head -1)
-          got=$(env -i HOME="$HOME" PATH=/usr/bin:/bin XDG_CACHE_HOME="$(mktemp -d)" \
+          n=$(grep -E -- '-nix-[0-9][^-]*$' /opt/store/.roots | head -1)
+          got=$(env -i HOME="$HOME" PATH=/usr/bin:/bin NIX_SSL_CERT_FILE=/etc/ssl/cert.pem XDG_CACHE_HOME="$(mktemp -d)" \
             "/opt/store/${n#/nix/store/}/bin/nix" --extra-experimental-features 'nix-command flakes' eval \
             --store 'dummy://?read-only=false&store=/nix/store' --raw \
             .#darwinConfigurations.mac.config.home-manager.users.mgross.programs.ripgrep.package.outPath)

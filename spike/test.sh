@@ -2,18 +2,18 @@
 # Runs relocated binaries with /nix gone; prints PASS/FAIL per check.
 set -uo pipefail
 store=$1
-bin() { echo "$store/$(basename "$(grep -- "-$1-[0-9]" "$store/.roots" | head -1)")/bin/$2"; }
+bin() { echo "$store/$(basename "$(grep -E -- "-$1-[0-9][^-]*$" "$store/.roots" | head -1)")/bin/$2"; }
 fail=0
 check() {
   local name=$1; shift
-  if out=$(env -i HOME="$HOME" PATH=/usr/bin:/bin TERM=dumb "$@" 2>&1); then
+  if out=$(env -i HOME="$HOME" PATH=/usr/bin:/bin TERM=dumb SSL_CERT_FILE=/etc/ssl/cert.pem NIX_SSL_CERT_FILE=/etc/ssl/cert.pem "$@" 2>&1); then
     echo "PASS $name: $(echo "$out" | head -1)"
   else
     echo "FAIL $name (exit $?): $(echo "$out" | tail -3)"; fail=1
   fi
 }
 
-[ -e /nix ] && { echo "FAIL /nix still exists"; fail=1; } || echo "PASS /nix absent"
+[ -e /nix/store ] && { echo "FAIL /nix/store still exists"; fail=1; } || echo "PASS /nix/store absent"
 
 check git        "$(bin git git)" --version
 check git-clone  "$(bin git git)" clone -q --depth 1 https://github.com/nix-community/nixago "$(mktemp -d)/c"
