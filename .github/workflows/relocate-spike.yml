@@ -8,49 +8,64 @@ permissions:
   contents: read
 
 jobs:
-  spike:
+  no-nix:
     runs-on: macos-26
     timeout-minutes: 60
+    env:
+      OPTSTORE_STORE: /opt/store
+      NIX_BOOTSTRAP: /nix/store/979kx8qksrq65iwld38lwfc8k1k9d3vj-nix-2.35.6
+      SSL_CERT_FILE: /etc/ssl/cert.pem
+      NIX_SSL_CERT_FILE: /etc/ssl/cert.pem
     steps:
       - uses: actions/checkout@v7
 
-      - uses: DeterminateSystems/determinate-nix-action@v3
-
-      - name: Fetch closures from cache.nixos.org
+      - name: Machine has no Nix
         run: |
-          nix build --no-link --print-out-paths \
-            nixpkgs#git nixpkgs#python3 nixpkgs#ripgrep nixpkgs#bat \
-            nixpkgs#neovim nixpkgs#starship nixpkgs#zsh nixpkgs#nix.out >roots.txt
-          nix eval --raw .#darwinConfigurations.mac.config.home-manager.users.mgross.programs.ripgrep.package.outPath >expected.txt
-          nix eval --json .#darwinConfigurations.mac.config.home-manager.users.mgross.home.packages \
-            --apply 'map (p: p.outPath)' | jq -r '.[]' >host.txt
-          xargs nix-store -r --max-jobs 0 --keep-going <host.txt >/dev/null 2>&1 || true
-          while read -r p; do [ -e "$p" ] && echo "$p"; done <host.txt >>roots.txt
-          echo "roots: $(wc -l <roots.txt) (host packages cached: $(grep -cxFf host.txt roots.txt)/$(wc -l <host.txt))"
+          if command -v nix; then exit 1; fi
+          [ ! -e /nix ]
 
-      - name: Relocate to /opt/store
+      - name: Build optstore
+        run: cargo build --release --manifest-path tool/Cargo.toml
+
+      - name: Bootstrap evaluator
         run: |
-          sudo mkdir -p /opt/store && sudo chown "$USER" /opt/store
-          xargs bash spike/relocate.sh /opt/store <roots.txt
-          cp roots.txt /opt/store/.roots
+          sudo mkdir /opt/store && sudo chown "$USER" /opt/store
+          time tool/target/release/optstore fetch "$NIX_BOOTSTRAP"
 
-      - name: Uninstall Nix
-        run: sudo /nix/nix-installer uninstall --no-confirm
+      - name: Evaluate mac host with relocated nix
+        env:
+          NIX_CONFIG: access-tokens = github.com=${{ github.token }}
+        run: |
+          nix="/opt/store/${NIX_BOOTSTRAP#/nix/store/}/bin/nix"
+          time "$nix" --extra-experimental-features 'nix-command flakes' eval \
+            --store 'dummy://?read-only=false&store=/nix/store' --raw \
+            .#darwinConfigurations.mac.config.home-manager.users.mgross.home.packages \
+            --apply 'ps: builtins.concatStringsSep "\n" (map (p: p.outPath) ps)' >host.txt
+          echo "host packages: $(wc -l <host.txt)"
+
+      - name: Install host packages
+        run: time tool/target/release/optstore switch --keep-going - <host.txt
 
       - name: Core checks
-        run: bash spike/test.sh /opt/store
+        run: |
+          { cat host.txt; echo; echo "$NIX_BOOTSTRAP"; } >/opt/store/.roots
+          bash spike/test.sh /opt/store
 
       - name: Run every host binary
         if: always()
         run: bash spike/smoke.sh /opt/store
 
-      - name: Relocated nix evaluates this repo
+      - name: Profile on PATH
         if: always()
         run: |
-          n=$(grep -E -- '-nix-[0-9][^-]*$' /opt/store/.roots | head -1)
-          got=$(env -i HOME="$HOME" PATH=/usr/bin:/bin NIX_SSL_CERT_FILE=/etc/ssl/cert.pem XDG_CACHE_HOME="$(mktemp -d)" \
-            "/opt/store/${n#/nix/store/}/bin/nix" --extra-experimental-features 'nix-command flakes' eval \
-            --store 'dummy://?read-only=false&store=/nix/store' --raw \
-            .#darwinConfigurations.mac.config.home-manager.users.mgross.programs.ripgrep.package.outPath)
-          echo "expected $(cat expected.txt)"; echo "got      $got"
-          [ "$got" = "$(cat expected.txt)" ]
+          env -i HOME="$HOME" PATH="$HOME/.local/state/optstore/current/bin:/usr/bin:/bin" \
+            bash -c 'command -v rg nvim starship git; rg --version | head -1; nvim --version | head -1' </dev/null
+
+      - name: Rollback and gc
+        if: always()
+        run: |
+          o=tool/target/release/optstore
+          $o switch "$NIX_BOOTSTRAP"
+          $o rollback
+          $o gc --keep 1
+          du -sh /opt/store
