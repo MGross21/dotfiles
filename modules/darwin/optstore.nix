@@ -120,7 +120,7 @@ in
   options.optstore.manifest = lib.mkOption {
     type = lib.types.attrsOf lib.types.anything;
     readOnly = true;
-    description = "Evaluation-only description of the user environment: package store paths, home files, launch agents, defaults scripts and Brewfile.";
+    description = "Evaluation-only description of the user environment: package store paths, home files, launch agents, defaults scripts, font packages and Brewfile.";
   };
 
   config.optstore.manifest = {
@@ -151,6 +151,7 @@ in
           config.system.activationScripts.userDefaults.text;
       system = config.system.activationScripts.defaults.text;
     };
+    fonts = map (p: p.outPath) config.fonts.packages;
     brewfile = config.homebrew.brewfile;
   };
 }

@@ -24,6 +24,8 @@ pub struct Manifest {
     #[serde(default)]
     brewfile: String,
     #[serde(default)]
+    fonts: Vec<String>,
+    #[serde(default)]
     unresolved: Vec<String>,
 }
 
@@ -127,6 +129,12 @@ pub fn apply(
     let mut want = packages.clone();
     want.extend(referenced.iter().cloned());
     want.extend(gen_refs);
+    let fonts: Vec<String> = m
+        .fonts
+        .iter()
+        .map(|p| store.base(p))
+        .collect::<Result<_>>()?;
+    want.extend(fonts.iter().cloned());
     let present: BTreeSet<String> = fetcher.fetch(&want, true)?.into_iter().collect();
     for r in referenced.iter().filter(|r| !present.contains(*r)) {
         eprintln!("warning: config references uncached path {r}");
@@ -147,8 +155,16 @@ pub fn apply(
     eprintln!("home: {written} files written, {backed_up} backed up, {removed} removed");
 
     if opts.macos {
-        let fonts = copy_fonts(&profiles.current_dir(), &opts.home)?;
-        eprintln!("fonts: {fonts} installed");
+        let sources: Vec<PathBuf> = std::iter::once(profiles.current_dir())
+            .chain(
+                fonts
+                    .iter()
+                    .filter(|f| present.contains(*f))
+                    .map(|f| store.path(f)),
+            )
+            .map(|p| p.join("share/fonts"))
+            .collect();
+        eprintln!("fonts: {} installed", copy_fonts(&sources, &opts.home)?);
         apply_agents(store, state, &opts.home, &m.launch_agents)?;
         if !m.defaults.user.trim().is_empty() {
             run(
@@ -255,18 +271,14 @@ fn apply_files(
     Ok((written, backed_up, removed))
 }
 
-fn copy_fonts(profile: &Path, home: &Path) -> Result<usize> {
-    let src = profile.join("share/fonts");
+fn copy_fonts(sources: &[PathBuf], home: &Path) -> Result<usize> {
     let dst = home.join("Library/Fonts/optstore");
     if dst.exists() {
         fs::remove_dir_all(&dst)?;
     }
-    if !src.exists() {
-        return Ok(0);
-    }
     fs::create_dir_all(&dst)?;
     let mut count = 0;
-    let mut stack = vec![src];
+    let mut stack: Vec<PathBuf> = sources.iter().filter(|s| s.exists()).cloned().collect();
     while let Some(dir) = stack.pop() {
         for e in fs::read_dir(&dir)? {
             let p = e?.path();

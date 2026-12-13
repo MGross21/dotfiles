@@ -67,7 +67,7 @@ jobs:
         run: |
           prof="$HOME/.local/state/optstore/current/bin"
           echo "backup: $(cat ~/.zshrc.optstore-backup)"
-          echo "git email: $("$prof/git" config --global user.email)"
+          echo "git email: $("$prof/git" config --file ~/.config/git/config user.email)"
           "$prof/starship" prompt >/dev/null && echo "starship prompt ok"
           echo "dark mode: $(defaults read -g AppleInterfaceStyle)"
           echo "fonts: $(find ~/Library/Fonts/optstore -type f | wc -l)"
