@@ -55,6 +55,7 @@ in
         inputs.home-manager.darwinModules.home-manager
         inputs.nix-homebrew.darwinModules.nix-homebrew
         inputs.stylix.darwinModules.stylix
+        inputs.optstore.darwinModules.default
         (inputs.import-tree ../modules/system)
         (inputs.import-tree ../modules/darwin)
         ../hosts/${name}

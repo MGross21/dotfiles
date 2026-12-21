@@ -522,6 +522,26 @@
         "type": "github"
       }
     },
+    "optstore": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797824702,
+        "narHash": "sha256-oojaX3FncnLUBHeDSjlu1imIx7bDhB99zn1NFRMqOSw=",
+        "ref": "refs/heads/main",
+        "rev": "8b9870c1483c1a5656b3640248825a568efad9f7",
+        "revCount": 6,
+        "type": "git",
+        "url": "https://github.com/MGross21/optstore"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://github.com/MGross21/optstore"
+      }
+    },
     "owly": {
       "inputs": {
         "nixpkgs": [
@@ -616,6 +636,7 @@
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs",
         "openclaw": "openclaw",
+        "optstore": "optstore",
         "owly": "owly",
         "preservation": "preservation",
         "rex": "rex",

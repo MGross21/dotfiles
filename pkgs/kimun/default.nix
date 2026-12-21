@@ -29,7 +29,7 @@ let
     platforms.${stdenv.hostPlatform.system}
       or (throw "kimun: unsupported system ${stdenv.hostPlatform.system}");
 in
-stdenv.mkDerivation {
+stdenv.mkDerivation (finalAttrs: {
   pname = "kimun";
   inherit version;
 
@@ -51,6 +51,12 @@ stdenv.mkDerivation {
     install -Dm755 kimun $out/bin/kimun
     runHook postInstall
   '';
+
+  passthru.optstore = {
+    url = lib.head finalAttrs.src.urls;
+    hash = finalAttrs.src.outputHash;
+    files."bin/kimun" = "kimun";
+  };
 
   passthru.updateScript = writeShellApplication {
     name = "kimun-update";
@@ -85,4 +91,4 @@ stdenv.mkDerivation {
     platforms = lib.attrNames platforms;
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
   };
-}
+})

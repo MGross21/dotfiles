@@ -56,6 +56,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
+    optstore = {
+      url = "git+https://github.com/MGross21/optstore";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Its prebuilt node segfaults against our nixpkgs; keep its own pin.
     openclaw.url = "github:openclaw/nix-openclaw";
     spotifast.url = "github:crmne/spotifast/v0.17.2";
