@@ -208,6 +208,7 @@ lib.mkIf config.desktop.enable {
   };
 
   systemd.user.services.thunar = {
+    enableDefaultPath = false; # inherits the session PATH
     wantedBy = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
     after = [ "graphical-session.target" ];
