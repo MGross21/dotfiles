@@ -96,6 +96,83 @@ let
       accel = "<Primary><Alt>e";
     }
     {
+      id = "nvim-source";
+      name = "Edit in Neovim";
+      icon = "nvim";
+      command = "ghostty -e nvim %F";
+      patterns = "*.json;*.yaml;*.yml;*.toml;*.sh;*.js;*.sql;*.conf;*.ini;*.desktop";
+      types = [ "other-files" ];
+    }
+    {
+      id = "diff";
+      name = "Compare in Neovim";
+      icon = "nvim";
+      command = "ghostty -e nvim -d %F";
+      range = "2-3";
+      types = [
+        "text-files"
+        "other-files"
+      ];
+    }
+    {
+      id = "pdf";
+      name = "Merge / Split / Rotate PDF";
+      icon = "application-pdf";
+      command = "${lib.getExe pkgs.pdfarranger} %F";
+      patterns = "*.pdf;*.PDF";
+      types = [ "other-files" ];
+    }
+    {
+      id = "table";
+      name = "Query as Table";
+      icon = "x-office-spreadsheet";
+      command = "ghostty -e tw %F";
+      patterns = "*.csv;*.tsv;*.parquet;*.json;*.jsonl;*.arrow;*.avro;*.sqlite;*.sqlite3;*.db;*.xlsx";
+      types = [
+        "text-files"
+        "other-files"
+      ];
+    }
+    {
+      id = "mesh";
+      name = "Open in MeshLab";
+      icon = "applications-graphics";
+      command = "${lib.getExe pkgs.meshlab} %F";
+      patterns = "*.stl;*.STL;*.obj;*.ply;*.off;*.3mf;*.dae;*.glb;*.gltf";
+      types = [
+        "text-files"
+        "other-files"
+      ];
+    }
+    {
+      id = "hex";
+      name = "Open in Hex Editor";
+      icon = "imhex";
+      command = "${lib.getExe' pkgs.imhex "imhex"} %F";
+      types = [
+        "audio-files"
+        "image-files"
+        "text-files"
+        "video-files"
+        "other-files"
+      ];
+    }
+    {
+      id = "trim";
+      name = "Trim Video";
+      icon = "org.gnome.gitlab.YaLTeR.VideoTrimmer";
+      command = "${lib.getExe pkgs.video-trimmer} %f";
+      types = [ "video-files" ];
+    }
+    {
+      id = "write-image";
+      name = "Write Image to Disk";
+      icon = "drive-removable-media";
+      command = "${lib.getExe' pkgs.gnome-disk-utility "gnome-disks"} --restore-disk-image %f";
+      patterns = "*.iso;*.ISO;*.img";
+      types = [ "other-files" ];
+    }
+    {
       id = "copy-path";
       name = "Copy Path";
       icon = "edit-copy";
@@ -173,7 +250,21 @@ let
       patterns = "*.png;*.jpg;*.jpeg;*.PNG;*.JPG;*.JPEG";
       types = [ "image-files" ];
     }
-  ];
+  ]
+  ++ lib.optional config.programs.localsend.enable {
+    id = "localsend";
+    name = "Send with LocalSend";
+    icon = "localsend";
+    command = "${lib.getExe config.programs.localsend.package} %F";
+    dirs = true;
+    types = [
+      "audio-files"
+      "image-files"
+      "text-files"
+      "video-files"
+      "other-files"
+    ];
+  };
 
   ucaXml = (pkgs.formats.xml { }).generate "uca.xml" {
     actions.action = map (
@@ -239,6 +330,7 @@ lib.mkIf config.desktop.enable {
         misc-thumbnail-mode = "THUNAR_THUMBNAIL_MODE_ALWAYS";
         misc-folders-first = true;
         misc-single-click = false;
+        misc-exec-shell-scripts-by-default = "THUNAR_EXECUTE_SHELL_SCRIPT_ASK";
         misc-middle-click-in-tab = true;
         misc-full-path-in-tab-title = true;
         misc-date-style = "THUNAR_DATE_STYLE_YYYYMMDD";
