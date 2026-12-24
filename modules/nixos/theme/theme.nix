@@ -8,7 +8,33 @@
 let
   data = (import ../../../themes).${config.theming.name};
   gtkTheme = "Materia-dark-compact";
-  iconTheme = "Papirus-Dark";
+  iconTheme = "Kora-Papirus";
+  papirus = pkgs.papirus-icon-theme.override { color = data.folders; };
+  # GTK tries every fallback name in one theme before its parents, so Papirus fills kora's gaps here.
+  koraPapirus = pkgs.runCommand "kora-papirus-icon-theme" { } ''
+    theme=$out/share/icons/${iconTheme}
+    mkdir -p $theme/mimetypes
+    cp -r --no-preserve=mode ${pkgs.kora-icon-theme}/share/icons/kora/mimetypes/scalable $theme/mimetypes/
+    rm $theme/mimetypes/scalable/inode-directory.svg
+    cp -rL --no-preserve=mode --update=none \
+      ${papirus}/share/icons/Papirus/64x64/mimetypes/. $theme/mimetypes/scalable/
+    ln -s ${indexTheme} $theme/index.theme
+  '';
+  indexTheme = (pkgs.formats.ini { }).generate "index.theme" {
+    "Icon Theme" = {
+      Name = iconTheme;
+      Comment = "Kora file types over Papirus";
+      Inherits = "Papirus-Dark,hicolor";
+      Directories = "mimetypes/scalable";
+    };
+    "mimetypes/scalable" = {
+      Context = "MimeTypes";
+      Size = 64;
+      MinSize = 8;
+      MaxSize = 512;
+      Type = "Scalable";
+    };
+  };
   c = config.theming.colors;
   rm = lib.removePrefix "#";
 
@@ -87,7 +113,7 @@ in
   };
 
   config = {
-    environment.systemPackages = [ (pkgs.papirus-icon-theme.override { color = data.folders; }) ];
+    environment.systemPackages = [ papirus ] ++ lib.optional config.desktop.enable koraPapirus;
 
     environment.sessionVariables = {
       XCURSOR_THEME = config.stylix.cursor.name;
