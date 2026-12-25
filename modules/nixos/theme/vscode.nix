@@ -6,7 +6,10 @@
   ...
 }:
 let
-  id = "stylix.system-theme";
+  publisher = "stylix";
+  extName = "system-theme";
+  version = "0.0.0";
+  id = "${publisher}.${extName}";
   c = config.theming.colors;
   template = import "${inputs.stylix}/modules/vscode/templates/theme.nix";
   math = import "${inputs.nix-colorizer}/src/utils/math.nix";
@@ -305,14 +308,13 @@ let
         // overrides.${v};
     };
 
-  ext = pkgs.linkFarm "vscode-system-theme" (
+  files = pkgs.linkFarm "vscode-system-theme" (
     {
       "package.json" = pkgs.writeText "package.json" (
         builtins.toJSON {
-          name = "system-theme";
+          name = extName;
           displayName = "System Theme";
-          version = "0.0.0";
-          publisher = "stylix";
+          inherit version publisher;
           categories = [ "Themes" ];
           engines.vscode = "^1.43.0";
           contributes.themes = map (v: {
@@ -328,13 +330,27 @@ let
       lib.nameValuePair "themes/${v}.json" (pkgs.writeText "${v}.json" (builtins.toJSON (mkTheme v)))
     ) uiTheme
   );
+
+  ext =
+    lib.extendDerivation true
+      {
+        inherit version;
+        vscodeExtPublisher = publisher;
+        vscodeExtName = extName;
+        vscodeExtUniqueId = id;
+      }
+      (
+        pkgs.linkFarm "vscode-extension-system-theme" {
+          "share/vscode/extensions/${id}" = files;
+        }
+      );
 in
 {
   home-manager.sharedModules = lib.mkIf config.apps.enable [
     {
-      home.file.".vscode/extensions/${id}" = {
-        source = ext;
-        recursive = true;
+      programs.vscode.profiles.default = {
+        extensions = [ ext ];
+        userSettings."workbench.colorTheme" = label native;
       };
     }
   ];

@@ -84,7 +84,6 @@ in
     environment.systemPackages =
       with pkgs;
       [
-        vscode
         t3code
         obsidian
       ]
