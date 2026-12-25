@@ -11,7 +11,10 @@ final: prev: {
 
   xtool = final.callPackage ./xtool { };
 
-  t3code = prev.t3code.override { enableCodex = false; };
+  t3code = prev.t3code.override {
+    enableCodex = false;
+    t3code-unwrapped = final.callPackage ./t3code { inherit (prev.t3code) unwrapped; };
+  };
 
   mactahoe-gtk-theme = final.callPackage ./mactahoe/gtk.nix { src = mactahoe-gtk; };
   mactahoe-icon-theme = final.callPackage ./mactahoe/icons.nix { src = mactahoe-icons; };

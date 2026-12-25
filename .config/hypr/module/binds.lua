@@ -8,6 +8,7 @@ local menu = vars.menu
 local browser = vars.browser
 
 hl.bind(mainMod .. " + return", hl.dsp.exec_cmd(term))
+hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd(vars.quickTerminal))
 hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fm))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))

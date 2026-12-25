@@ -14,7 +14,6 @@ in
     [
       gnumake
       clang
-      llvm
       cmake
       nixfmt
     ]
@@ -40,12 +39,10 @@ in
       rustfmt
       clippy
       rust-analyzer
-      espflash
       sccache
     ]
     ++ lib.optionals cfg.python.enable [
       uv
-      pixi
       python315
       pyright
       ruff

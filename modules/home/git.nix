@@ -9,8 +9,13 @@ in
   programs.delta = {
     enable = true;
     enableGitIntegration = true;
-    options.navigate = true;
+    options = {
+      navigate = true;
+      syntax-theme = "ansi";
+    };
   };
+
+  programs.difftastic.enable = true;
 
   programs.lazygit = {
     enable = true;
@@ -40,6 +45,7 @@ in
     enable = true;
     settings = {
       init.defaultBranch = "main";
+      alias.dft = "-c diff.external=difft diff";
 
       user = {
         name = config.user.fullName;

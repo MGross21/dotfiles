@@ -48,9 +48,6 @@ in
     rust.enable = true;
     python.enable = true;
     js.enable = true;
-    jvm.enable = false;
-    android.enable = false;
-    apple.enable = true;
   };
 
   apps = {
@@ -208,10 +205,10 @@ in
       sleep 2
       ${modprobe} iwlmvm
       ${lib.getExe' pkgs.util-linux "rfkill"} unblock wifi
-  services.displayManager.ly.settings.battery_id = "BAT1";
     '';
   };
 
+  services.displayManager.ly.settings.battery_id = "BAT1";
   services.thermald.enable = true;
 
   # Defaulted on by the nvidia module; logind handles lid/power keys.

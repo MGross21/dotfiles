@@ -114,6 +114,11 @@ let
       preset = "panel";
       radius = -1;
     };
+    # Ghostty's quick terminal
+    terminal = {
+      preset = "panel";
+      radius = 0;
+    };
     vicinae = {
       preset = "panel";
       radius = panelRadius;

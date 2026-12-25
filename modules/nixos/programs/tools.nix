@@ -5,7 +5,6 @@
   programs.bandwhich.enable = true;
 
   environment.systemPackages = with pkgs; [
-    openvpn
     fontconfig
     docker-compose
 

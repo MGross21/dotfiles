@@ -44,6 +44,11 @@ in
       font-family = config.theming.fonts.monospace.name;
       font-size = 11;
       shell-integration = "zsh";
+      shell-integration-features = "ssh-env,ssh-terminfo,sudo";
+      notify-on-command-finish = "unfocused";
+      notify-on-command-finish-action = "no-bell,notify";
+      notify-on-command-finish-after = "30s";
+      split-preserve-zoom = "navigation";
       term = "ghostty";
       title = "terminal";
 

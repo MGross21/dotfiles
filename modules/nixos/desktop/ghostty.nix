@@ -10,6 +10,7 @@
 
         gtk-single-instance = true;
         gtk-quick-terminal-namespace = "terminal";
+        quick-terminal-size = "45%";
       };
     }
   ];

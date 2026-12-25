@@ -15,7 +15,7 @@ let
     "zstyle ${lib.escapeShellArg ctx} ${style} ${lib.escapeShellArgs (lib.toList value)}";
   completionStyles = {
     ":completion:*" = {
-      menu = "select";
+      menu = "no"; # fzf-tab draws the menu
       matcher-list = [
         "m:{a-zA-Z}={A-Za-z}"
         "r:|?=**"
@@ -27,6 +27,15 @@ let
       cache-path = "${config.xdg.cacheHome}/zsh";
     };
     ":completion:*:descriptions".format = "[%d]";
+    ":fzf-tab:*" = {
+      use-fzf-default-opts = "yes";
+      switch-group = [
+        "<"
+        ">"
+      ];
+    };
+    ":fzf-tab:complete:(cd|__zoxide_z):*".fzf-preview =
+      "eza --tree --level=1 --color=always --icons=always $realpath";
     ":completion:*:*:kill:*".list-colors = "=(#b) #([0-9]#)*( *[a-z])*=34=31=33";
   };
   zstyles = lib.concatLines (
@@ -132,6 +141,11 @@ in
     historyWidget.command = "";
   };
 
+  programs.btop = {
+    enable = true;
+    settings.color_theme = "TTY";
+  };
+
   programs.eza = {
     enable = true;
     icons = "auto";
@@ -214,6 +228,14 @@ in
       fi
       unset _zcompdump
     '';
+
+    plugins = [
+      {
+        name = "fzf-tab";
+        src = pkgs.zsh-fzf-tab;
+        file = "share/fzf-tab/fzf-tab.plugin.zsh";
+      }
+    ];
 
     autosuggestion = {
       enable = true;

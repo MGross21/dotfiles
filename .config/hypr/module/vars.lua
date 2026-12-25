@@ -1,6 +1,7 @@
 local M = {}
 
 M.terminal = "ghostty +new-window"
+M.quickTerminal = "ghostty +toggle-quick-terminal"
 M.fileManager = "thunar"
 M.menu = "vicinae toggle"
 M.clipboard = "vicinae deeplink vicinae://launch/clipboard/history"

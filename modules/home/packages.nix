@@ -22,7 +22,7 @@
       jaq
       yq-go
       ncdu
-      btop
+      just
       speedtest-cli
       hyperfine
       nix-search-tv

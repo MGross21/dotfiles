@@ -5,7 +5,6 @@
     enableDefaultConfig = false;
     includes = [ "config.local" ];
     settings."*" = {
-      SetEnv.TERM = "xterm-256color";
       ConnectTimeout = 10;
       ConnectionAttempts = 2;
       ServerAliveInterval = 60;

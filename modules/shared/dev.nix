@@ -1,19 +1,11 @@
 { lib, ... }:
-let
-  toolchain =
-    name:
-    lib.mkEnableOption name
-    // {
-      default = true;
-    };
-in
 {
   options.dev = {
-    rust.enable = toolchain "Rust toolchain";
-    python.enable = toolchain "Python toolchain";
-    js.enable = toolchain "JavaScript toolchain";
-    jvm.enable = toolchain "JVM / Kotlin toolchain";
-    android.enable = toolchain "Android tooling";
-    apple.enable = toolchain "Swift / iOS toolchain";
+    rust.enable = lib.mkEnableOption "the Rust toolchain";
+    python.enable = lib.mkEnableOption "the Python toolchain";
+    js.enable = lib.mkEnableOption "the JavaScript toolchain";
+    jvm.enable = lib.mkEnableOption "the JVM / Kotlin toolchain";
+    android.enable = lib.mkEnableOption "Android tooling";
+    apple.enable = lib.mkEnableOption "the Swift / iOS toolchain";
   };
 }

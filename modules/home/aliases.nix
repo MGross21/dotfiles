@@ -23,7 +23,7 @@ in
       "c-" = "cd - >/dev/null";
       mv = "mv -vi";
       cp = "cp -vir";
-      rm = "rm -Ivr --preserve-root";
+      rm = "rm -Iv --preserve-root";
       mkdir = "mkdir -pv";
       ren = "mv -vi --no-copy";
       rmdir = "rmdir -v";

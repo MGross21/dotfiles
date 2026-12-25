@@ -5,8 +5,9 @@
   theming.name = "osaka-jade";
 
   dev = {
-    jvm.enable = false;
-    android.enable = false;
+    rust.enable = true;
+    python.enable = true;
+    js.enable = true;
     apple.enable = true;
   };
 }
