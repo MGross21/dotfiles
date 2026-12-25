@@ -5,7 +5,7 @@
   ...
 }:
 let
-  accentHex = lib.removePrefix "#" config.theming.accent;
+  accentHex = lib.toLower (lib.removePrefix "#" config.theming.accent);
   modprobe = lib.getExe' pkgs.kmod "modprobe";
   mesaEgl = "${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json";
   powerSourceSwitch = lib.getExe (
