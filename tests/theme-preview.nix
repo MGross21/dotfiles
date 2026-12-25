@@ -65,7 +65,17 @@
 
       theming.name = theme;
       desktop.enable = true;
-      home-manager.sharedModules = [ { dotfiles.mutable = false; } ];
+      desktop.shell.enable = true;
+      home-manager.sharedModules = [
+        {
+          dotfiles.mutable = false;
+          # Keeps the first-run window out of the screenshots
+          xdg.stateFile."vicinae/onboarding.json".text = builtins.toJSON {
+            version = 1;
+            completedAt = "2029-01-09T00:00:00Z";
+          };
+        }
+      ];
 
       networking.hostName = lib.mkForce "nixos";
       boot.plymouth.enable = lib.mkForce false;
@@ -138,7 +148,7 @@
     machine.screenshot("login")
 
     machine.send_chars("changeme\n")
-    machine.wait_until_succeeds("journalctl -b | grep -q 'qs.*Configuration Loaded'", timeout=120)
+    machine.wait_until_succeeds("journalctl -b | grep -q 'quickshell.*Configuration Loaded'", timeout=120)
     freeze_clock()
     hypr("eval 'hl.config({ cursor = { inactive_timeout = 1 } })'")
     machine.sleep(15)

@@ -1,4 +1,8 @@
 { config, ... }:
+let
+  c = config.theming.colors;
+  inherit (config.theming) accent;
+in
 {
   programs.gh.enable = true;
 
@@ -10,7 +14,26 @@
 
   programs.lazygit = {
     enable = true;
-    settings.git.pagers = [ { pager = "delta --paging=never"; } ];
+    settings = {
+      git.pagers = [ { pager = "delta --paging=never"; } ];
+      gui.theme = {
+        activeBorderColor = [
+          accent
+          "bold"
+        ];
+        inactiveBorderColor = [ c.brightBlack ];
+        searchingActiveBorderColor = [
+          c.yellow
+          "bold"
+        ];
+        optionsTextColor = [ c.blue ];
+        selectedLineBgColor = [ c.selection ];
+        cherryPickedCommitBgColor = [ c.selection ];
+        cherryPickedCommitFgColor = [ accent ];
+        unstagedChangesColor = [ c.red ];
+        defaultFgColor = [ c.fg ];
+      };
+    };
   };
 
   programs.git = {

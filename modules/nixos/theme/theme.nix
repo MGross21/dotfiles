@@ -7,7 +7,7 @@
 }:
 let
   data = (import ../../../themes).${config.theming.name};
-  gtkTheme = "Materia-dark-compact";
+  gtkTheme = "adw-gtk3-dark";
   iconTheme = "Kora-Papirus";
   papirus = pkgs.papirus-icon-theme.override { color = data.folders; };
   # GTK tries every fallback name in one theme before its parents, so Papirus fills kora's gaps here.
@@ -64,7 +64,12 @@ let
   );
 
   qtFont = font: ''"${font.name},${toString config.stylix.fonts.sizes.applications}"'';
-  qt6ctColors =
+  gtkCss = config.lib.stylix.colors {
+    template = builtins.readFile "${inputs.stylix}/modules/gtk/gtk.css.mustache";
+    extension = ".css";
+  };
+
+  qtctColors =
     let
       b = config.lib.stylix.colors;
       # QPalette::ColorRole order.
@@ -103,6 +108,20 @@ let
         };
       }
     );
+
+  qtctConf = lib.generators.toINI { } {
+    Appearance = {
+      custom_palette = true;
+      color_scheme_path = "${qtctColors}";
+      icon_theme = iconTheme;
+      standard_dialogs = "default";
+      style = "Fusion";
+    };
+    Fonts = {
+      general = qtFont config.stylix.fonts.sansSerif;
+      fixed = qtFont config.stylix.fonts.monospace;
+    };
+  };
 in
 {
   options.desktop.cosmicTheme = lib.mkOption {
@@ -157,7 +176,7 @@ in
           enable = true;
           theme = {
             name = gtkTheme;
-            package = pkgs.materia-theme;
+            package = pkgs.adw-gtk3;
           };
           iconTheme.name = iconTheme;
           font = {
@@ -166,10 +185,7 @@ in
           };
           gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
           gtk4 = {
-            theme = {
-              name = gtkTheme;
-              package = pkgs.materia-theme;
-            };
+            theme = null; # libadwaita takes the palette from gtk.css
             extraConfig.gtk-application-prefer-dark-theme = true;
           };
         };
@@ -178,18 +194,13 @@ in
           cursor-size = config.stylix.cursor.size;
           color-scheme = "prefer-dark";
         };
-        xdg.configFile."qt6ct/qt6ct.conf".text = lib.generators.toINI { } {
-          Appearance = {
-            custom_palette = true;
-            color_scheme_path = "${qt6ctColors}";
-            icon_theme = iconTheme;
-            standard_dialogs = "default";
-            style = "Fusion";
-          };
-          Fonts = {
-            general = qtFont config.stylix.fonts.sansSerif;
-            fixed = qtFont config.stylix.fonts.monospace;
-          };
+        xdg.configFile = {
+          "qt5ct/qt5ct.conf".text = qtctConf;
+          "qt6ct/qt6ct.conf".text = qtctConf;
+        }
+        // lib.optionalAttrs config.desktop.enable {
+          "gtk-3.0/gtk.css".source = gtkCss;
+          "gtk-4.0/gtk.css".source = gtkCss;
         };
       }
     ];

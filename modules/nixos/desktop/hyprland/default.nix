@@ -6,21 +6,9 @@
   ...
 }:
 let
-  cosmic-greeter = pkgs.cosmic-greeter.overrideAttrs (old: {
-    patches = (old.patches or [ ]) ++ [ ./cosmic-greeter-hide-keyboard.patch ];
-  });
-
-  greeterSessions = pkgs.runCommand "greeter-sessions" { } ''
-    mkdir -p $out/share/wayland-sessions
-    sed -e 's/^Name=.*/Name=Hyprland/' \
-      -e 's|^Exec=|Exec=${lib.getExe' pkgs.coreutils "env"} UWSM_SILENT_START=1 |' \
-      ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions/hyprland-uwsm.desktop \
-      > $out/share/wayland-sessions/hyprland-uwsm.desktop
-  '';
-
   hyprglass-plugin = pkgs.hyprlandPlugins.mkHyprlandPlugin {
     pluginName = "hyprglass";
-    version = "1.2.0";
+    version = "1.3.0";
     src = inputs.hyprglass;
     patches = [ ./hyprglass-lens-curve.patch ];
 
@@ -90,25 +78,6 @@ lib.mkIf (config.desktop.enable && config.desktop.environment == "hyprland") {
     ];
   };
 
-  services.displayManager.cosmic-greeter = {
-    enable = true;
-    package = pkgs.symlinkJoin {
-      name = "cosmic-greeter-wrapped";
-      paths = [ cosmic-greeter ];
-      nativeBuildInputs = [ pkgs.makeWrapper ];
-      postBuild = ''
-        wrapProgram $out/bin/cosmic-greeter-start \
-          --set X11_EXTRA_RULES_XML ${pkgs.xkeyboard_config}/share/X11/xkb/rules/base.extras.xml \
-          --set XCURSOR_THEME ${config.stylix.cursor.name} \
-          --set XCURSOR_SIZE ${toString config.stylix.cursor.size} \
-          --set XCURSOR_PATH ${config.stylix.cursor.package}/share/icons
-        wrapProgram $out/bin/cosmic-greeter \
-          --set XDG_DATA_DIRS ${greeterSessions}/share:${config.desktop.cosmicTheme}/share
-      '';
-      inherit (cosmic-greeter) meta;
-    };
-  };
-
   location.provider = "geoclue2";
 
   home-manager.sharedModules = [
@@ -147,7 +116,6 @@ lib.mkIf (config.desktop.enable && config.desktop.environment == "hyprland") {
       nwg-look
       gnome-themes-extra
       adwaita-icon-theme
-      materia-theme
       tela-circle-icon-theme
     ]
   );

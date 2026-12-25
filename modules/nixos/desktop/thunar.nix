@@ -305,8 +305,10 @@ lib.mkIf config.desktop.enable {
     after = [ "graphical-session.target" ];
   };
 
-  # Backend for thunar-archive-plugin.
-  environment.systemPackages = [ pkgs.file-roller ];
+  environment.systemPackages = [
+    pkgs.file-roller # backend for thunar-archive-plugin
+    pkgs.thunar-volman # Thunar execs it by name
+  ];
 
   services.tumbler.enable = true;
   programs.gdk-pixbuf.modulePackages = with pkgs; [

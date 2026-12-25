@@ -43,13 +43,10 @@ in
     services.printing.enable = true;
     services.speechd.enable = false;
 
-    security.pam.services.greetd.enableGnomeKeyring = true;
-
     environment.systemPackages = with pkgs; [
       papirus-folders
 
       libxres
-      gamemode
       qt5.qtbase
       qt5.qtwayland
       qt6.qtbase

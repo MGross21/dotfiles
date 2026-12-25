@@ -1,5 +1,7 @@
 # Dotfiles & Installation
 
+NixOS, nix-darwin and home-manager configurations. Option reference: [mgross21.github.io/dotfiles](https://mgross21.github.io/dotfiles/).
+
 ## Theme Catalog
 
 <table>
@@ -40,13 +42,27 @@
 | **Kernel**        | [Linux](https://github.com/torvalds/linux)                           |  Year of the Linux Desktop  |
 | **Distribution**  | [NixOS](https://nixos.org)                                           |         *Nix btw*           |
 | **Window Manager**| [Hyprland](https://wiki.hyprland.org)                                |    Tiling / Wayland         |
+| **Desktop Shell** | [Quickshell](https://quickshell.org)                                 |  Bar, panels, notifications |
+| **Launcher**      | [Vicinae](https://github.com/vicinaehq/vicinae)                      | Apps, files, clipboard      |
 | **Graphics**      | [NVIDIA](https://wiki.archlinux.org/title/NVIDIA)                    |     Open Kernel Modules     |
 | **Terminal**      | [Ghostty](https://github.com/mitchellh/ghostty)                  | Fast, GPU-accelerated       |
 | **Shell**         | [Zsh](https://www.zsh.org)                                           |    Z-Shell (*"zish"*)       |
 | **Font**          | [Ubuntu](https://design.ubuntu.com/font/)                            |         *sacrilegious*      |
-| **System Theme**  | [Materia Dark Compact](https://github.com/nana-4/materia-theme)      |      Based on Adwaita       |
-| **Icon Theme**    | [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) + [Kora](https://github.com/bikass/kora) |       Red, Dark             |
-| **Login Manager** | [Ly](https://codeberg.org/fairyglade/ly)                             |      TUI Login Manager      |
+| **System Theme**  | [adw-gtk3](https://github.com/lassekongo83/adw-gtk3)                 |  Colored from the palette   |
+| **Icon Theme**    | [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) + [Kora](https://github.com/bikass/kora) | Folders match the theme |
+| **Login Manager** | [Ly](https://codeberg.org/fairyglade/ly)                             | Default; [cosmic-greeter](https://github.com/pop-os/cosmic-greeter) optional |
+
+## Hosts
+
+| **Host**         | **System**                    |
+|------------------|-------------------------------|
+| `msi`            | NixOS laptop                  |
+| `pc`             | NixOS desktop                 |
+| `dell`           | NixOS server                  |
+| `usb`            | Portable, encrypted NixOS     |
+| `installer`      | Installer ISO                 |
+| `mac`            | macOS with nix-darwin         |
+| `mgross@wsl`     | WSL with home-manager         |
 
 ## NixOS Install (From Git)
 

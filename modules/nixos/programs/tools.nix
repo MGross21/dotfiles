@@ -27,6 +27,5 @@
     pamixer
     alsa-utils
     mpv-unwrapped
-    clipse
   ];
 }

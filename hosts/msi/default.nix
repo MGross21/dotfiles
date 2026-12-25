@@ -208,6 +208,7 @@ in
       sleep 2
       ${modprobe} iwlmvm
       ${lib.getExe' pkgs.util-linux "rfkill"} unblock wifi
+  services.displayManager.ly.settings.battery_id = "BAT1";
     '';
   };
 

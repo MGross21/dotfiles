@@ -62,7 +62,7 @@
     };
     # Its prebuilt node segfaults against our nixpkgs; keep its own pin.
     openclaw.url = "github:openclaw/nix-openclaw";
-    spotifast.url = "github:crmne/spotifast/v0.17.2";
+    spotifast.url = "github:crmne/spotifast/v0.18.0";
     owly = {
       url = "github:t4t5/owly/v0.5.0";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -73,7 +73,7 @@
     };
     # Plugin ABI is tied to one Hyprland release; bump in lockstep with nixpkgs' hyprland.
     hyprglass = {
-      url = "github:hyprnux/hyprglass/v1.2.0";
+      url = "github:hyprnux/hyprglass/v1.3.0";
       flake = false;
     };
     xdph-remote = {
