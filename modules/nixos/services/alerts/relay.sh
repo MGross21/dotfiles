@@ -1,4 +1,4 @@
-# Minimal HTTP/1.1 receiver for one socket-activated connection: answers 202, then pipes the body (capped at 4 KiB) to $RELAY_COMMAND.
+# Minimal HTTP/1.1 receiver for one socket-activated connection: answers 202, then pipes the body, or its JSON `text` field, (capped at 4 KiB) to $RELAY_COMMAND.
 length=0
 while IFS= read -r line; do
   line=${line%$'\r'}
@@ -10,4 +10,5 @@ case $length in '' | *[!0-9]*) length=0 ;; esac
 body=$(head -c "$length")
 printf 'HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\nConnection: close\r\n\r\n'
 exec </dev/null >&2
-printf '%s' "$body" | "$RELAY_COMMAND"
+text=$(jq -er .text <<<"$body" 2>/dev/null) || text=$body
+printf '%s' "$text" | "$RELAY_COMMAND"

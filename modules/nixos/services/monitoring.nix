@@ -8,6 +8,7 @@ let
   cfg = config.monitoring;
   gpu = config.hosts.${config.networking.hostName}.gpuMetrics or false;
   exporters = config.services.prometheus.exporters;
+  inherit (config.services.prometheus) alertmanager;
   grafana = config.services.grafana.settings.server;
   grafanaDir = config.services.grafana.dataDir;
 
@@ -34,6 +35,42 @@ let
       targets = [ "${name}.${config.tailnet}:${toString port}" ];
       labels.instance = name;
     }) names;
+  };
+
+  disks = ''{fstype!~"tmpfs|ramfs|overlay|squashfs|iso9660"}'';
+  rule = alert: for: expr: summary: {
+    inherit alert for expr;
+    annotations = { inherit summary; };
+  };
+  rules = {
+    groups = [
+      {
+        name = "hosts";
+        rules = [
+          (rule "DiskLow" "15m"
+            "node_filesystem_avail_bytes${disks} / node_filesystem_size_bytes${disks} < 0.1"
+            "{{ $labels.mountpoint }} has {{ $value | humanizePercentage }} free"
+          )
+          (rule "DiskFilling" "1h"
+            "predict_linear(node_filesystem_avail_bytes${disks}[6h], 86400) < 0 and node_filesystem_avail_bytes${disks} / node_filesystem_size_bytes${disks} < 0.25"
+            "{{ $labels.mountpoint }} fills up within a day"
+          )
+          (rule "InodesLow" "15m"
+            "node_filesystem_files_free${disks} / (node_filesystem_files${disks} > 0) < 0.1"
+            "{{ $labels.mountpoint }} has {{ $value | humanizePercentage }} inodes free"
+          )
+          (rule "MemoryLow" "15m" "node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.05"
+            "{{ $value | humanizePercentage }} memory available"
+          )
+          (rule "Overheating" "10m" "max by (instance) (node_hwmon_temp_celsius) > 95" "{{ $value }}°C")
+          (rule "UnitFailed" "5m" ''node_systemd_unit_state{state="failed"} == 1''
+            "{{ $labels.name }} failed"
+          )
+          # Workstations sleep, so an unreachable node exporter is not an alert.
+          (rule "ServiceDown" "15m" ''up{job="llama-cpp"} == 0'' "{{ $labels.job }} is unreachable")
+        ];
+      }
+    ];
   };
 
   grafanaSecrets = pkgs.writeShellApplication {
@@ -75,6 +112,37 @@ in
         listenAddress = "127.0.0.1";
         retentionTime = "90d";
         globalConfig.scrape_interval = "30s";
+        rules = [ (builtins.toJSON rules) ];
+        alertmanagers = [
+          { static_configs = [ { targets = [ "127.0.0.1:${toString alertmanager.port}" ]; } ]; }
+        ];
+        alertmanager = {
+          enable = true;
+          listenAddress = "127.0.0.1";
+          extraFlags = [ "--cluster.listen-address=" ]; # no peers
+          configuration = {
+            route = {
+              receiver = "relay";
+              group_by = [
+                "alertname"
+                "instance"
+              ];
+              repeat_interval = "24h";
+            };
+            receivers = [
+              {
+                name = "relay";
+                webhook_configs = [
+                  {
+                    url = config.alerts.relayUrl;
+                    max_alerts = 10;
+                    payload.text = "{{ range .Alerts }}**{{ .Labels.instance }}**: {{ .Labels.alertname }} {{ .Status }}: {{ .Annotations.summary }}\n{{ end }}";
+                  }
+                ];
+              }
+            ];
+          };
+        };
         scrapeConfigs = [
           (scrape "node" exporters.node.port (lib.attrNames config.hosts))
           (scrape "nvidia-gpu" exporters.nvidia-gpu.port (
@@ -138,6 +206,7 @@ in
 
       alerts.units = [
         "prometheus"
+        "alertmanager"
         "grafana"
       ];
     })

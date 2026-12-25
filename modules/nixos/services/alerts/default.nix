@@ -7,7 +7,6 @@
 let
   cfg = config.alerts;
   host = config.networking.hostName;
-  relayUrl = "http://${cfg.relayHost}.${config.tailnet}:${toString cfg.port}/";
 
   notify = pkgs.writeShellApplication {
     name = "notify-failure";
@@ -18,7 +17,7 @@ let
     ];
     runtimeEnv = {
       ALERT_HOST = host;
-      RELAY_URL = relayUrl;
+      RELAY_URL = cfg.relayUrl;
       COOLDOWN = toString cfg.cooldown;
     };
     text = builtins.readFile ./notify-failure.sh;
@@ -26,7 +25,10 @@ let
 
   relayHandler = pkgs.writeShellApplication {
     name = "alert-relay";
-    runtimeInputs = [ pkgs.coreutils ];
+    runtimeInputs = with pkgs; [
+      coreutils
+      jq
+    ];
     runtimeEnv.RELAY_COMMAND = cfg.relay.command;
     text = builtins.readFile ./relay.sh;
   };
@@ -57,6 +59,13 @@ in
       default = 8182;
       readOnly = true;
       description = "Tailnet port the relay host listens on for alerts.";
+    };
+    relayUrl = lib.mkOption {
+      type = lib.types.str;
+      default = "http://${cfg.relayHost}.${config.tailnet}:${toString cfg.port}/";
+      defaultText = lib.literalMD "{option}`alerts.port` on {option}`alerts.relayHost`";
+      readOnly = true;
+      description = "Endpoint that accepts alerts as plain text or as JSON with a `text` field.";
     };
     relay = {
       enable = lib.mkEnableOption "delivering tailnet alerts with {option}`alerts.relay.command`";
