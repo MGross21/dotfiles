@@ -14,6 +14,9 @@
       shellcheck.enable = true;
       ruff-check.enable = true;
       actionlint.enable = true;
+      zizmor.enable = true;
+      qmlformat.enable = true;
+      stylua.enable = true; # indentation from .editorconfig
     };
     settings.formatter = {
       deadnix.excludes = [ "hosts/*/hardware-configuration.nix" ];

@@ -18,12 +18,24 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: cachix/install-nix-action@v32
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+      # hyprglass is left out: it is bumped by hand with Hyprland.
+      - name: Bump release-pinned inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for repo in crmne/spotifast t4t5/owly; do
+            tag=$(gh api "repos/$repo/releases/latest" --jq .tag_name)
+            sed -i -E "s#(github:$repo/)[^\"]+#\1$tag#" flake.nix
+          done
 
       # A PAT, so the PR triggers the Check workflow.
-      - uses: DeterminateSystems/update-flake-lock@v29
+      - uses: DeterminateSystems/update-flake-lock@da03c0f078bc4b2c37ee4f7e072d34bf8f188bb3 # v29
         with:
           token: ${{ secrets.DEPLOY_TOKEN }}
           commit-msg: "chore(flake): update inputs"
