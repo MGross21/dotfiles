@@ -1,11 +1,14 @@
 {
   mactahoe-gtk,
   mactahoe-icons,
+  nixpkgs-ladybird,
 }:
 final: prev: {
   cosmic-theme-gen = final.callPackage ./cosmic-theme-gen { };
 
   kimun = final.callPackage ./kimun { };
+
+  inherit (nixpkgs-ladybird.legacyPackages.${final.stdenv.hostPlatform.system}) ladybird;
 
   msi-perkeyrgb = final.callPackage ./msi-perkeyrgb { };
 

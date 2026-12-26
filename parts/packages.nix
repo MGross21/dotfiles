@@ -15,6 +15,7 @@
     inherit (inputs)
       mactahoe-gtk
       mactahoe-icons
+      nixpkgs-ladybird
       ;
   };
 
