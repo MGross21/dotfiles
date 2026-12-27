@@ -35,6 +35,10 @@ NixOS, nix-darwin and home-manager configurations. Option reference: [mgross21.g
   </tbody>
 </table>
 
+The [TV](tv/README.md) runs a home screen in the same themes:
+
+<img src="Pictures/screenshots/tv/tomorrow-night-burns_home.jpg" width="480" alt="Tomorrow Night Burns TV home screen"/>
+
 ## System Info
 
 | **Component**     | **Details**                                                          |        **Notes**            |

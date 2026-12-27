@@ -13,6 +13,7 @@ NixOS, nix-darwin and home-manager dotfiles.
 - Format Nix with `nixfmt`.
 - Verify the touched attr with `nix eval`, plus `nix flake check --no-build`; `nix build .#docs` after option changes.
 - Preview docs: `nix run .#docs-serve [port]`.
+- TV: `tv/default.nix` declares it; `nix run .#tv -- apply|check|accept|restore` acts on it over ADB, with USB debugging on. It is found by mDNS; `TV_HOST` overrides. `nix build .#tvTest` tests it in an emulator; `nix run .#tv-previews` refreshes its README images.
 - Commits: Conventional Commits `type(scope): summary`, lowercase, imperative, no trailing period.
 - Markdown: one line per paragraph, no hard wrap. README is install/showcase only; maintainer commands go here.
 
