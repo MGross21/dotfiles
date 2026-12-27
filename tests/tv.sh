@@ -38,7 +38,7 @@ services() {
 
 shot() {
   expect_front "$LAUNCHER"
-  tv cmd alarm set-time 1767283200000
+  tv cmd alarm set-time "$(date -u -d "2029-01-09 09:41:00" +%s)000"
   sleep 1
   adb -s "$serial" exec-out screencap -p </dev/null >"$1.png"
   magick "$1.png" -resize 960x -strip -quality 88 "${out:?}/$1.jpg"
@@ -90,6 +90,7 @@ mkdir -p "${out:?}"
 boot
 install_stubs
 tv settings put global auto_time 0
+tv cmd alarm set-timezone UTC
 before=$(packages)
 before_off=$(packages -d)
 before_services=$(services)

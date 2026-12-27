@@ -130,8 +130,9 @@
     def dispatch(lua):
         hypr(f"dispatch '{lua}'")
 
+    # Repeats so no clock widget ever sees the next minute.
     def freeze_clock():
-        machine.succeed("date -s '2029-01-09 09:41:00'")
+        machine.execute("while date -s '2029-01-09 09:41:00'; do sleep 5; done >/dev/null 2>&1 &")
 
     def wait_clients(n):
         machine.wait_until_succeeds(f"[ $(hypr clients -j | jq length) -ge {n} ]", timeout=90)
@@ -149,12 +150,10 @@
 
     machine.send_chars("changeme\n")
     machine.wait_until_succeeds("journalctl -b | grep -q 'quickshell.*Configuration Loaded'", timeout=120)
-    freeze_clock()
     hypr("eval 'hl.config({ cursor = { inactive_timeout = 1 } })'")
     machine.sleep(15)
     machine.screenshot("desktop")
 
-    freeze_clock()
     machine.execute("preview-audio >&2 &")
     hypr("eval 'hl.window_rule({ name = \"windowrule-1\", match = { class = \"^never$\" } })'")
     dispatch('hl.dsp.focus({ workspace = 2 })')
@@ -168,7 +167,6 @@
     dispatch('hl.dsp.exec_cmd("ghostty -e preview-fetch")')
     wait_clients(3)
     machine.wait_for_file("/tmp/fetched")
-    freeze_clock()
     machine.sleep(15)
     machine.screenshot("apps")
   '';

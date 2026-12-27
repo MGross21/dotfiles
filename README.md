@@ -11,33 +11,33 @@ NixOS, nix-darwin and home-manager configurations. Option reference: [mgross21.g
       <th>Login</th>
       <th>Desktop</th>
       <th>Applications</th>
+      <th><a href="tv/README.md">TV</a></th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><b>Osaka Jade</b></td>
-      <td><img src="Pictures/screenshots/version3_3/osaka-jade_login.png" width="240" alt="Osaka Jade login screen"/></td>
-      <td><img src="Pictures/screenshots/version3_3/osaka-jade_desktop.png" width="240" alt="Osaka Jade desktop"/></td>
-      <td><img src="Pictures/screenshots/version3_3/osaka-jade_apps.png" width="240" alt="Osaka Jade application themes"/></td>
+      <td><img src="Pictures/screenshots/version3_3/osaka-jade_login.png" width="180" alt="Osaka Jade login screen"/></td>
+      <td><img src="Pictures/screenshots/version3_3/osaka-jade_desktop.png" width="180" alt="Osaka Jade desktop"/></td>
+      <td><img src="Pictures/screenshots/version3_3/osaka-jade_apps.png" width="180" alt="Osaka Jade application themes"/></td>
+      <td><img src="Pictures/screenshots/tv/osaka-jade_home.jpg" width="180" alt="Osaka Jade TV home screen"/></td>
     </tr>
     <tr>
       <td><b>Tokyo Night</b></td>
-      <td><img src="Pictures/screenshots/version3_3/tokyo-night_login.png" width="240" alt="Tokyo Night login screen"/></td>
-      <td><img src="Pictures/screenshots/version3_3/tokyo-night_desktop.png" width="240" alt="Tokyo Night desktop"/></td>
-      <td><img src="Pictures/screenshots/version3_3/tokyo-night_apps.png" width="240" alt="Tokyo Night application themes"/></td>
+      <td><img src="Pictures/screenshots/version3_3/tokyo-night_login.png" width="180" alt="Tokyo Night login screen"/></td>
+      <td><img src="Pictures/screenshots/version3_3/tokyo-night_desktop.png" width="180" alt="Tokyo Night desktop"/></td>
+      <td><img src="Pictures/screenshots/version3_3/tokyo-night_apps.png" width="180" alt="Tokyo Night application themes"/></td>
+      <td><img src="Pictures/screenshots/tv/tokyo-night_home.jpg" width="180" alt="Tokyo Night TV home screen"/></td>
     </tr>
     <tr>
       <td><b>Tomorrow Night Burns</b></td>
-      <td><img src="Pictures/screenshots/version3_3/tomorrow-night-burns_login.png" width="240" alt="Tomorrow Night Burns login screen"/></td>
-      <td><img src="Pictures/screenshots/version3_3/tomorrow-night-burns_desktop.png" width="240" alt="Tomorrow Night Burns desktop"/></td>
-      <td><img src="Pictures/screenshots/version3_3/tomorrow-night-burns_apps.png" width="240" alt="Tomorrow Night Burns application themes"/></td>
+      <td><img src="Pictures/screenshots/version3_3/tomorrow-night-burns_login.png" width="180" alt="Tomorrow Night Burns login screen"/></td>
+      <td><img src="Pictures/screenshots/version3_3/tomorrow-night-burns_desktop.png" width="180" alt="Tomorrow Night Burns desktop"/></td>
+      <td><img src="Pictures/screenshots/version3_3/tomorrow-night-burns_apps.png" width="180" alt="Tomorrow Night Burns application themes"/></td>
+      <td><img src="Pictures/screenshots/tv/tomorrow-night-burns_home.jpg" width="180" alt="Tomorrow Night Burns TV home screen"/></td>
     </tr>
   </tbody>
 </table>
-
-The [TV](tv/README.md) runs a home screen in the same themes:
-
-<img src="Pictures/screenshots/tv/tomorrow-night-burns_home.jpg" width="480" alt="Tomorrow Night Burns TV home screen"/>
 
 ## System Info
 
