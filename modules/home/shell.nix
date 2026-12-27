@@ -50,6 +50,7 @@ in
     CLICOLOR = "1";
     VIRTUAL_ENV_DISABLE_PROMPT = "1";
     COLORTERM = "truecolor";
+    CLAUDE_CODE_SHELL = lib.getExe pkgs.bashInteractive;
   };
 
   # Also writes ~/.profile, which the graphical session sources for these variables.
