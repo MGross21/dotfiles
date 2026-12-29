@@ -27,10 +27,27 @@ let
   };
   fetchModelTo = dir: "${lib.getExe fetchModel} ${dir}/${modelFile}";
 
-  package = pkgs.llama-cpp.override {
-    cudaSupport = cfg.cuda;
-    vulkanSupport = cfg.vulkan;
-  };
+  # Backport of nixpkgs fee8ad71f; drop once it reaches nixos-unstable.
+  shadercSources = pkgs.runCommand "llama-cpp-shaderc-sources" { } ''
+    cp -r --no-preserve=mode ${pkgs.shaderc.src} $out
+    ln -s ${pkgs.glslang.src} $out/third_party/glslang
+    ln -s ${pkgs.spirv-tools.src} $out/third_party/spirv-tools
+    ln -s ${pkgs.spirv-headers.src} $out/third_party/spirv-headers
+  '';
+  package =
+    (pkgs.llama-cpp.override {
+      cudaSupport = cfg.cuda;
+      vulkanSupport = cfg.vulkan;
+    }).overrideAttrs
+      (
+        old:
+        lib.optionalAttrs cfg.vulkan {
+          nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.python3 ];
+          cmakeFlags = old.cmakeFlags ++ [
+            (lib.cmakeFeature "GGML_VULKAN_SHADERC_SOURCE_DIR" shadercSources.outPath)
+          ];
+        }
+      );
   serverSettings =
     dir:
     {
