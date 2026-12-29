@@ -68,7 +68,7 @@
     };
     # Its prebuilt node segfaults against our nixpkgs; keep its own pin.
     openclaw.url = "github:openclaw/nix-openclaw";
-    spotifast.url = "github:crmne/spotifast/v0.18.0";
+    spotifast.url = "github:crmne/spotifast/v0.19.0";
     owly = {
       url = "github:t4t5/owly/v0.5.0";
       inputs.nixpkgs.follows = "nixpkgs";
