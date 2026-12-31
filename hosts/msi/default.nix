@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   pkgs,
   lib,
   ...
@@ -30,6 +31,7 @@ in
   imports = [
     ./hardware-configuration.nix
     ./audio.nix
+    inputs.nixos-hardware.nixosModules.msi-gs65-9sd
   ];
 
   networking.hostName = "msi";
@@ -112,8 +114,6 @@ in
     prime = {
       offload.enable = true;
       offload.enableOffloadCmd = true;
-      intelBusId = "PCI:0:2:0";
-      nvidiaBusId = "PCI:1:0:0";
     };
   };
   # The nvidia module force-loads nvidia_uvm via modules-load, which blocks sysinit.

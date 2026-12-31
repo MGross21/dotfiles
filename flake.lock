@@ -435,6 +435,27 @@
         "type": "github"
       }
     },
+    "nixos-hardware": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798616427,
+        "narHash": "sha256-6DoogX+ahnOVoNiTWnarf4Wthor0JKbM8gelDrwg9tg=",
+        "owner": "MGross21",
+        "repo": "nixos-hardware",
+        "rev": "cbc9ff5349ddcb3ca3163e879367c276d37488f8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "MGross21",
+        "ref": "msi-gs65-9sd",
+        "repo": "nixos-hardware",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1798133650,
@@ -675,6 +696,7 @@
         "nix-homebrew": "nix-homebrew",
         "nix-index-database": "nix-index-database",
         "nix-vscode-extensions": "nix-vscode-extensions",
+        "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs",
         "nixpkgs-ladybird": "nixpkgs-ladybird",
         "openclaw": "openclaw",
