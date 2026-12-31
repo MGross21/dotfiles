@@ -59,6 +59,8 @@ in
     gaming.enable = true;
   };
 
+  rex.enable = true;
+
   boot.initrd.kernelModules = [ "i915" ]; # early KMS for plymouth
   boot.kernelModules = [ "ec_sys" ]; # required by MControlCenter for EC access
 
