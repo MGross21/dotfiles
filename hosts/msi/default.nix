@@ -154,6 +154,7 @@ in
     libvdpau-va-gl
     msi-perkeyrgb
     mcontrolcenter
+    moonlight-qt
   ];
 
   systemd.services.power-source-switch = {
