@@ -9,7 +9,11 @@ let
   data = (import ../../../themes).${config.theming.name};
   gtkTheme = "adw-gtk3-dark";
   iconTheme = "Kora-Papirus";
-  papirus = pkgs.papirus-icon-theme.override { color = data.folders; };
+  # Both hooks spawn processes for each of the ~50k symlinks.
+  papirus = (pkgs.papirus-icon-theme.override { color = data.folders; }).overrideAttrs {
+    dontCheckForBrokenSymlinks = true;
+    dontRewriteSymlinks = true;
+  };
   # GTK tries every fallback name in one theme before its parents, so Papirus fills kora's gaps here.
   koraPapirus = pkgs.runCommand "kora-papirus-icon-theme" { } ''
     theme=$out/share/icons/${iconTheme}
