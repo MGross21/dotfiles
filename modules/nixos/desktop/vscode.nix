@@ -93,6 +93,8 @@ lib.mkIf config.apps.enable {
               "nix.enableLanguageServer" = true;
               "nix.serverPath" = lib.getExe pkgs.nixd;
               "nix.serverSettings".nixd.formatting.command = [ (lib.getExe pkgs.nixfmt) ];
+
+              "qt-qml.qmlls.customExePath" = lib.getExe' pkgs.qt6.qtdeclarative "qmlls";
             }
             // lib.optionalAttrs dev.python.enable {
               "[python]"."editor.defaultFormatter" = "charliermarsh.ruff";
@@ -152,8 +154,8 @@ lib.mkIf config.apps.enable {
 
                 # Syntax and paths
                 christian-kohler.path-intellisense
+                drblury.protobuf-vsc
                 mathiasfrohlich.kotlin
-                zxh404.vscode-proto3
 
                 # Data and prose
                 bierner.markdown-preview-github-styles
