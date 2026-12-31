@@ -7,6 +7,7 @@
 let
   cfg = config.desktop;
   c = config.theming.colors;
+  data = (import ../../../../themes).${config.theming.name};
   ly = color: "0x00${lib.removePrefix "#" color}";
 
   sessions = pkgs.runCommand "greeter-sessions" { } ''
@@ -52,9 +53,10 @@ in
             error_bg = ly c.bg;
             error_fg = "0x01${lib.removePrefix "#" c.red}"; # 0x01 is bold
             cmatrix_fg = ly c.green;
+            # The VT snaps these to palette slots: gray up to 0x55 is bright black, channels below 0x80 are black as background.
             colormix_col1 = ly c.black;
-            colormix_col2 = ly c.blue;
-            colormix_col3 = ly c.cyan;
+            colormix_col2 = ly data.lyAccent;
+            colormix_col3 = ly c.black;
             doom_top_color = ly c.red;
             doom_middle_color = ly c.yellow;
             doom_bottom_color = ly c.blue;

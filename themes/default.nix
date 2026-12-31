@@ -19,6 +19,7 @@ in
       nvim = "tomorrow-night-burns";
       ghostty = "Tomorrow Night Burns";
       folders = "red";
+      lyAccent = "#7f0000";
       qs = {
         good = colors.green;
         warn = colors.yellow;
@@ -37,6 +38,7 @@ in
       nvim = "tokyonight-storm";
       ghostty = "TokyoNight";
       folders = "blue";
+      lyAccent = "#00007f";
       qs = {
         good = colors.green;
         warn = colors.yellow;
@@ -56,6 +58,7 @@ in
       # No built-in Ghostty theme; modules/home/ghostty.nix generates one from colors.
       ghostty = null;
       folders = "teal";
+      lyAccent = "#007f00";
       qs = {
         good = colors.green;
         warn = colors.brightYellow;
