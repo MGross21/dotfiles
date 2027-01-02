@@ -42,12 +42,13 @@ in
       for t in ${
         lib.escapeShellArgs (map (f: f.target) (lib.filter (f: f.enable) (lib.attrValues config.home.file)))
       }; do
-        while [[ $t != . ]]; do
+        while true; do
           n="$newGenPath/home-files/$t"
           if [[ -d "$n" && ! -L "$n" && -L "$HOME/$t" && "$(readlink "$HOME/$t")" == /nix/store/*-home-manager-files/* ]]; then
             run rm "$HOME/$t"
           fi
-          t=$(dirname "$t")
+          [[ $t == */* ]] || break
+          t=''${t%/*}
         done
       done
     '';

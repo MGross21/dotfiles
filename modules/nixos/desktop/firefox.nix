@@ -41,7 +41,7 @@ in
               PartOf = [ "graphical-session.target" ];
             };
             Service = {
-              Type = "oneshot";
+              Type = "exec"; # start jobs do not wait for it
               ExecStart = "${lib.getExe prewarm} ${config.programs.firefox.configPath} ${config.xdg.cacheHome}/mozilla/firefox";
               Nice = 19;
               CPUSchedulingPolicy = "idle";

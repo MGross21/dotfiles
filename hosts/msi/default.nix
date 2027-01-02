@@ -171,7 +171,7 @@ in
       "tailscaled.service"
     ];
     serviceConfig = {
-      Type = "oneshot";
+      Type = "exec"; # start jobs do not wait for it
       ExecStart = powerSourceSwitch;
     };
   };

@@ -13,10 +13,6 @@ else
   pl2=35000000
 fi
 
-if [ "$TAILSCALE" = true ] && [ "$(id -u)" -eq 0 ]; then
-  tailscale "$tailnet" || true
-fi
-
 rapl=/sys/class/powercap/intel-rapl:0
 [ -w "$rapl/constraint_0_power_limit_uw" ] && echo "$pl1" > "$rapl/constraint_0_power_limit_uw"
 [ -w "$rapl/constraint_1_power_limit_uw" ] && echo "$pl2" > "$rapl/constraint_1_power_limit_uw"
@@ -38,3 +34,8 @@ for dir in /run/user/*/hypr/*/; do
     fi
   fi
 done
+
+# `tailscale up` blocks until connected.
+if [ "$TAILSCALE" = true ] && [ "$(id -u)" -eq 0 ]; then
+  tailscale "$tailnet" || true
+fi
