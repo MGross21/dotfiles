@@ -32,7 +32,20 @@ let
     inherit panelRadius;
     labelLight = c.brightWhite;
     labelDark = c.bg;
+    icons = "${iconFont}";
   };
+
+  # FILL stays variable; the other axes are pinned.
+  iconFont =
+    pkgs.runCommand "shell-icons.ttf"
+      { nativeBuildInputs = [ (pkgs.python3.withPackages (p: [ p.fonttools ])) ]; }
+      ''
+        pyftsubset "${pkgs.material-symbols}/share/fonts/truetype/MaterialSymbolsRounded[FILL,GRAD,opsz,wght].ttf" \
+          --glyphs=${lib.concatStringsSep "," (lib.splitString "\n" (lib.fileContents ./icons.txt))} \
+          --text=abcdefghijklmnopqrstuvwxyz0123456789_ \
+          --no-layout-closure --layout-features='*' --output-file=subset.ttf
+        fonttools varLib.instancer -q subset.ttf opsz=20 GRAD=0 wght=500 -o $out
+      '';
 
   theme =
     pkgs.runCommand "shell-theme.json"

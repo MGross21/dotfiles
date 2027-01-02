@@ -20,6 +20,10 @@ Singleton {
         panel = name;
     }
 
+    function wifiGlyph(strength: real): string {
+        return strength > 0.6 ? "wifi" : strength > 0.3 ? "wifi_2_bar" : "wifi_1_bar";
+    }
+
     function close(): void {
         panel = "";
     }

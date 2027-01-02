@@ -30,7 +30,7 @@ Popout {
 
                 width: (modes.width - modes.spacing * (Displays.modes.length - 1)) / Displays.modes.length
                 height: 62
-                radius: 12
+                radius: Theme.radius.small
                 color: active ? Qt.alpha(Theme.accent, 0.18) : area.containsMouse ? Theme.faint : "transparent"
                 border.color: active ? Qt.alpha(Theme.accent, 0.6) : Qt.alpha(Theme.text, 0.12)
 
@@ -42,13 +42,13 @@ Popout {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: mode.modelData.glyph
                         color: mode.active ? Theme.accent : Theme.text
-                        font.pixelSize: 20
+                        font.pixelSize: Theme.fontSize.icon
                     }
 
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: mode.modelData.name
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSize.small
                     }
                 }
 
@@ -64,7 +64,7 @@ Popout {
     }
 
     Entry {
-        glyph: "󱄄"
+        glyph: "display_settings"
         text: "Arrange displays"
         onClicked: {
             Ui.close();

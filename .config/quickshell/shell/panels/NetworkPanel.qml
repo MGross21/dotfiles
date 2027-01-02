@@ -14,10 +14,6 @@ Popout {
     readonly property var networks: (wifi?.networks.values ?? []).filter(n => n.name !== "").sort((a, b) => b.connected - a.connected || b.known - a.known || b.signalStrength - a.signalStrength)
     property string asking: ""
 
-    function strength(s: real): string {
-        return s > 0.75 ? "󰤨" : s > 0.5 ? "󰤥" : s > 0.25 ? "󰤢" : "󰤟";
-    }
-
     Component.onCompleted: if (wifi)
         wifi.scannerEnabled = true
     Component.onDestruction: if (wifi)
@@ -34,7 +30,7 @@ Popout {
 
     Entry {
         visible: root.wired?.hasLink ?? false
-        glyph: "󰈀"
+        glyph: "lan"
         text: "Wired"
         detail: root.wired ? `${root.wired.linkSpeed} Mb/s` : ""
         active: root.wired?.connected ?? false
@@ -65,10 +61,10 @@ Popout {
                     spacing: 4
 
                     Entry {
-                        glyph: root.strength(net.modelData.signalStrength)
+                        glyph: Ui.wifiGlyph(net.modelData.signalStrength)
                         text: net.modelData.name
                         detail: net.modelData.connected ? "Connected" : net.modelData.stateChanging ? "Connecting…" : net.modelData.known ? "Saved" : ""
-                        trailing: net.secured ? "󰌾" : ""
+                        trailingGlyph: net.secured ? "lock" : ""
                         active: net.modelData.connected
                         onClicked: {
                             if (net.modelData.connected)
@@ -84,7 +80,7 @@ Popout {
                         visible: root.asking === net.modelData.name
                         width: parent.width
                         height: 34
-                        radius: 10
+                        radius: Theme.radius.small
                         color: Theme.faint
                         border.color: Qt.alpha(Theme.accent, 0.5)
 
@@ -95,7 +91,7 @@ Popout {
                             verticalAlignment: TextInput.AlignVCenter
                             color: Theme.text
                             font.family: Theme.sans
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fontSize.body
                             echoMode: TextInput.Password
                             focus: parent.visible
                             onAccepted: {
@@ -110,7 +106,7 @@ Popout {
     }
 
     Entry {
-        glyph: "󰒓"
+        glyph: "settings"
         text: "Network settings"
         onClicked: {
             Ui.close();

@@ -17,7 +17,7 @@ Popout {
         Label {
             text: "Do not disturb"
             color: Theme.dim
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontSize.small
         }
 
         Toggle {
@@ -51,7 +51,7 @@ Popout {
                     required property Notification modelData
                     width: list.width
                     height: card.implicitHeight + 20
-                    radius: 14
+                    radius: Theme.radius.medium
                     color: Theme.faint
 
                     NotificationCard {
@@ -69,7 +69,7 @@ Popout {
 
     Entry {
         visible: Notifs.history.length > 0
-        glyph: "󰎟"
+        glyph: "clear_all"
         text: "Clear all"
         onClicked: Notifs.clear()
     }

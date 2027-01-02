@@ -15,33 +15,33 @@ Popout {
         {
             id: "lock",
             name: "Lock",
-            glyph: "󰌾",
+            glyph: "lock",
             argv: ["idlectl", "lock"]
         },
         {
             id: "suspend",
             name: "Suspend",
-            glyph: "󰤄",
+            glyph: "bedtime",
             argv: ["systemctl", "suspend"]
         },
         {
             id: "logout",
             name: "Log out",
-            glyph: "󰍃",
+            glyph: "logout",
             argv: ["uwsm", "stop"],
             danger: true
         },
         {
             id: "reboot",
             name: "Reboot",
-            glyph: "󰜉",
+            glyph: "restart_alt",
             argv: ["systemctl", "reboot"],
             danger: true
         },
         {
             id: "shutdown",
             name: "Shut down",
-            glyph: "󰐥",
+            glyph: "power_settings_new",
             argv: ["systemctl", "poweroff"],
             danger: true
         }
@@ -105,7 +105,7 @@ Popout {
 
             glyph: modelData.glyph
             text: armed ? `${modelData.name}? Click again` : modelData.name
-            tone: armed ? Theme.urgent : Theme.text
+            alert: armed
             onClicked: root.run(modelData)
         }
     }

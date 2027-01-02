@@ -6,6 +6,18 @@ hl.layer_rule({
     no_anim = true,
 })
 
+hl.layer_rule({
+    name = "lr-panel",
+    match = { namespace = "^quickshell:(panel|polkit|osd)$" },
+    animation = "popin 92%",
+})
+
+hl.layer_rule({
+    name = "lr-notification",
+    match = { namespace = "^quickshell:notification$" },
+    animation = "slide right",
+})
+
 hl.window_rule({
     name = "wr-idle-fullscreen",
     match = { class = ".*" },

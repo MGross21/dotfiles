@@ -8,15 +8,28 @@ Rectangle {
     property string text
     property string detail
     property string trailing
+    property string trailingGlyph
     property bool active
-    property color tone: Theme.text
+    // Solid urgent row.
+    property bool alert
+    readonly property color ink: alert ? Theme.onSolid : Theme.text
 
     signal clicked
 
     width: parent.width
     implicitHeight: 38
-    radius: 10
-    color: active ? Qt.alpha(Theme.accent, 0.18) : mouse.containsMouse ? Theme.faint : "transparent"
+    radius: Theme.radius.small
+    transform: Pressable {
+        target: root
+        pressed: mouse.pressed
+    }
+
+    Behavior on color {
+        ColorAnimation {
+            duration: Theme.quick
+        }
+    }
+    color: alert ? Theme.urgent : active ? Qt.alpha(Theme.accent, 0.18) : mouse.containsMouse ? Theme.faint : "transparent"
 
     Glyph {
         id: icon
@@ -26,7 +39,8 @@ Rectangle {
         width: 20
         visible: root.glyph !== ""
         text: root.glyph
-        color: root.active ? Theme.accent : root.tone
+        filled: root.active || root.alert
+        color: root.active ? Theme.accent : root.ink
     }
 
     Column {
@@ -39,7 +53,7 @@ Rectangle {
         Label {
             width: parent.width
             text: root.text
-            color: root.tone
+            color: root.ink
         }
 
         Label {
@@ -47,18 +61,29 @@ Rectangle {
             visible: root.detail !== ""
             text: root.detail
             color: Theme.dim
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSize.small
         }
     }
 
-    Label {
+    Row {
         id: tail
         anchors.right: parent.right
         anchors.rightMargin: 10
         anchors.verticalCenter: parent.verticalCenter
-        text: root.trailing
-        color: Theme.dim
-        font.pixelSize: 12
+
+        Label {
+            text: root.trailing
+            color: Theme.dim
+            font.pixelSize: Theme.fontSize.small
+        }
+
+        Glyph {
+            visible: root.trailingGlyph !== ""
+            text: root.trailingGlyph
+            filled: true
+            color: Theme.dim
+            font.pixelSize: Theme.fontSize.title
+        }
     }
 
     MouseArea {

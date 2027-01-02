@@ -13,7 +13,7 @@ Singleton {
     readonly property real volume: sink?.audio?.volume ?? 0
     readonly property bool muted: sink?.audio?.muted ?? true
 
-    readonly property string glyph: muted ? "󰝟" : volume > 0.66 ? "󰕾" : volume > 0.33 ? "󰖀" : "󰕿"
+    readonly property string glyph: muted ? "volume_off" : volume > 0.5 ? "volume_up" : volume > 0 ? "volume_down" : "volume_mute"
 
     function name(node: PwNode): string {
         return node?.nickname || node?.description || node?.name || "";

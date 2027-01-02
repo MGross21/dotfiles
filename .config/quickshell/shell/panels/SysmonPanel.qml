@@ -85,7 +85,7 @@ Popout {
                 Label {
                     text: stat.m.live ? `${stat.m.level}${stat.m.unit}` : "—"
                     color: stat.tone
-                    font.pixelSize: 15
+                    font.pixelSize: Theme.fontSize.title
                     font.weight: Font.Bold
                 }
             }
@@ -136,13 +136,13 @@ Popout {
             Label {
                 text: stat.m.detail
                 color: Theme.dim
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSize.small
             }
         }
     }
 
     Entry {
-        glyph: "󰄨"
+        glyph: "terminal"
         text: "Open btop"
         onClicked: {
             Ui.close();

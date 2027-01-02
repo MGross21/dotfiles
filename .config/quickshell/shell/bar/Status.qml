@@ -20,9 +20,9 @@ Row {
 
     function batteryGlyph(p: real): string {
         if (charging)
-            return "󰂄";
-        const icons = ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"];
-        return icons[Math.round(p * 10)];
+            return "battery_charging_full";
+        const level = Math.round(p * 7);
+        return level === 7 ? "battery_full" : `battery_${level}_bar`;
     }
 
     spacing: 2
@@ -32,14 +32,15 @@ Row {
     }
 
     BarButton {
-        glyph: "󰅶"
+        glyph: "coffee"
         active: Caffeine.enabled
         tone: Caffeine.enabled ? Theme.accent : Qt.alpha(Theme.label, 0.55)
         onClicked: Caffeine.enabled = !Caffeine.enabled
     }
 
     BarButton {
-        glyph: Notifs.dnd ? "󰂛" : Notifs.history.length > 0 ? "󰂚" : "󰂜"
+        glyph: Notifs.dnd ? "notifications_off" : "notifications"
+        filled: active || Notifs.history.length > 0
         text: Notifs.history.length > 0 ? `${Notifs.history.length}` : ""
         active: Ui.panel === "notifications"
         onClicked: Ui.toggle("notifications", root.screen)
@@ -47,7 +48,7 @@ Row {
     }
 
     BarButton {
-        glyph: "󰐰"
+        glyph: "vital_signs"
         active: Ui.panel === "sysmon"
         onClicked: Ui.toggle("sysmon", root.screen)
         onRightClicked: Quickshell.execDetached(["uwsm", "app", "--", "ghostty", "-e", "btop"])
@@ -62,14 +63,14 @@ Row {
     }
 
     BarButton {
-        glyph: root.wired ? "󰈀" : !Networking.wifiEnabled ? "󰤮" : !root.wifiNet ? "󰤯" : root.wifiNet.signalStrength > 0.75 ? "󰤨" : root.wifiNet.signalStrength > 0.5 ? "󰤥" : root.wifiNet.signalStrength > 0.25 ? "󰤢" : "󰤟"
+        glyph: root.wired ? "lan" : !Networking.wifiEnabled ? "wifi_off" : !root.wifiNet ? "wifi_find" : Ui.wifiGlyph(root.wifiNet.signalStrength)
         active: Ui.panel === "network"
         onClicked: Ui.toggle("network", root.screen)
     }
 
     BarButton {
         visible: root.adapter !== null
-        glyph: !root.adapter?.enabled ? "󰂲" : root.adapter.devices.values.some(d => d.connected) ? "󰂱" : "󰂯"
+        glyph: !root.adapter?.enabled ? "bluetooth_disabled" : root.adapter.devices.values.some(d => d.connected) ? "bluetooth_connected" : "bluetooth"
         active: Ui.panel === "bluetooth"
         onClicked: Ui.toggle("bluetooth", root.screen)
     }
@@ -84,9 +85,9 @@ Row {
     }
 
     BarButton {
-        glyph: root.hasBattery ? root.batteryGlyph(root.battery.percentage) : "󰐥"
+        glyph: root.hasBattery ? root.batteryGlyph(root.battery.percentage) : "power_settings_new"
         text: root.hasBattery ? `${Math.round(root.battery.percentage * 100)}%` : ""
-        tone: root.hasBattery && !root.charging && root.battery.percentage <= 0.15 ? Theme.urgent : Theme.label
+        alert: root.hasBattery && !root.charging && root.battery.percentage <= 0.15
         active: Ui.panel === "power"
         onClicked: Ui.toggle("power", root.screen)
     }

@@ -49,7 +49,7 @@ Scope {
             onImplicitHeightChanged: root.heights = Object.assign({}, root.heights, {
                 [modelData.id]: implicitHeight
             })
-            Component.onCompleted: onImplicitHeightChanged()
+            Component.onCompleted: implicitHeightChanged()
 
             Timer {
                 running: !hover.containsMouse && popup.modelData.urgency !== NotificationUrgency.Critical

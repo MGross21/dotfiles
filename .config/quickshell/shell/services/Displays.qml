@@ -12,22 +12,22 @@ Singleton {
         {
             id: "extend",
             name: "Extend",
-            glyph: "󰍺"
+            glyph: "devices"
         },
         {
             id: "present",
             name: "Mirror",
-            glyph: "󱒃"
+            glyph: "cast"
         },
         {
             id: "internal",
             name: "Laptop",
-            glyph: "󰌢"
+            glyph: "computer"
         },
         {
             id: "external",
             name: "External",
-            glyph: "󰍹"
+            glyph: "desktop_windows"
         }
     ]
 

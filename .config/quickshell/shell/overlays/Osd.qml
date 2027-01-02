@@ -72,8 +72,8 @@ Scope {
                 Glyph {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 20
-                    text: root.kind === "volume" ? Audio.glyph : "󰃠"
-                    font.pixelSize: 18
+                    text: root.kind === "volume" ? Audio.glyph : "light_mode"
+                    font.pixelSize: Theme.fontSize.icon
                 }
 
                 Slider {

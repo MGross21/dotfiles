@@ -36,7 +36,7 @@ Popout {
                 id: mute
                 anchors.verticalCenter: parent.verticalCenter
                 tone: Theme.text
-                glyph: dev.node?.audio?.muted ? (dev.output ? "󰝟" : "󰍭") : (dev.output ? "󰕾" : "󰍬")
+                glyph: dev.node?.audio?.muted ? (dev.output ? "volume_off" : "mic_off") : (dev.output ? "volume_up" : "mic")
                 onClicked: if (dev.node?.audio)
                     dev.node.audio.muted = !dev.node.audio.muted
             }

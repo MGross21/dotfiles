@@ -49,7 +49,7 @@ Popout {
                 Entry {
                     required property var modelData
 
-                    glyph: modelData.icon.includes("audio") || modelData.icon.includes("headset") ? "󰋋" : modelData.icon.includes("input") ? "󰌌" : "󰂯"
+                    glyph: modelData.icon.includes("audio") || modelData.icon.includes("headset") ? "headphones" : modelData.icon.includes("input") ? "keyboard" : "bluetooth"
                     text: modelData.name
                     detail: modelData.connected ? "Connected" : modelData.pairing ? "Pairing…" : modelData.paired ? "Paired" : "Available"
                     trailing: modelData.batteryAvailable ? `${Math.round(modelData.battery * 100)}%` : ""
@@ -71,6 +71,6 @@ Popout {
         visible: root.adapter?.discovering ?? false
         text: "Scanning…"
         color: Theme.dim
-        font.pixelSize: 11
+        font.pixelSize: Theme.fontSize.small
     }
 }

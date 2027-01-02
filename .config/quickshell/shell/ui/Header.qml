@@ -15,7 +15,7 @@ Item {
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
         text: root.text
-        font.pixelSize: 15
+        font.pixelSize: Theme.fontSize.title
         font.weight: Font.Bold
     }
 

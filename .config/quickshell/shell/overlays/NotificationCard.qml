@@ -38,21 +38,30 @@ Item {
             width: parent.width
             height: summary.implicitHeight
 
+            Glyph {
+                id: urgentMark
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.critical
+                text: "error"
+                filled: true
+                color: Theme.urgent
+            }
+
             Label {
                 id: summary
-                anchors.left: parent.left
+                anchors.left: urgentMark.visible ? urgentMark.right : parent.left
+                anchors.leftMargin: urgentMark.visible ? 6 : 0
                 anchors.right: closeButton.left
                 text: root.notification.summary || root.notification.appName
-                color: root.critical ? Theme.urgent : Theme.text
                 font.weight: Font.DemiBold
             }
 
             Glyph {
                 id: closeButton
                 anchors.right: parent.right
-                text: "󰅖"
+                text: "close"
                 color: Theme.dim
-                font.pixelSize: 13
+                font.pixelSize: Theme.fontSize.body
 
                 MouseArea {
                     anchors.fill: parent
@@ -85,14 +94,14 @@ Item {
                     required property NotificationAction modelData
                     width: actionLabel.implicitWidth + 20
                     height: 26
-                    radius: 13
+                    radius: height / 2
                     color: actionArea.containsMouse ? Qt.alpha(Theme.accent, 0.3) : Theme.faint
 
                     Label {
                         id: actionLabel
                         anchors.centerIn: parent
                         text: action.modelData.text
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontSize.small
                     }
 
                     MouseArea {

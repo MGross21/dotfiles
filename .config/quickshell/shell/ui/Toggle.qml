@@ -16,7 +16,7 @@ Rectangle {
 
     Behavior on color {
         ColorAnimation {
-            duration: 150
+            duration: Theme.quick
         }
     }
 
@@ -30,8 +30,8 @@ Rectangle {
 
         Behavior on x {
             NumberAnimation {
-                duration: 150
-                easing.type: Easing.OutCubic
+                duration: 260
+                easing.type: Easing.OutBack
             }
         }
     }

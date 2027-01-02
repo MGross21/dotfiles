@@ -32,13 +32,13 @@ Popout {
 
         BarButton {
             tone: Theme.text
-            glyph: "󰅁"
+            glyph: "chevron_left"
             onClicked: root.shift(-1)
         }
 
         BarButton {
             tone: Theme.text
-            glyph: "󰅂"
+            glyph: "chevron_right"
             onClicked: root.shift(1)
         }
     }
@@ -58,7 +58,7 @@ Popout {
                 horizontalAlignment: Text.AlignHCenter
                 text: modelData
                 color: Theme.dim
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSize.small
             }
         }
 
@@ -78,7 +78,7 @@ Popout {
                     anchors.centerIn: parent
                     width: 30
                     height: 30
-                    radius: 15
+                    radius: height / 2
                     visible: day.today
                     color: Theme.accent
                 }
@@ -97,7 +97,7 @@ Popout {
         visible: root.player !== null
         width: parent.width
         height: 72
-        radius: 14
+        radius: Theme.radius.medium
         color: Theme.faint
 
         Image {
@@ -129,7 +129,7 @@ Popout {
                 width: parent.width
                 text: root.player?.trackArtist ?? ""
                 color: Theme.dim
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSize.small
             }
         }
 
@@ -141,19 +141,19 @@ Popout {
 
             BarButton {
                 tone: Theme.text
-                glyph: "󰒮"
+                glyph: "skip_previous"
                 onClicked: root.player?.previous()
             }
 
             BarButton {
                 tone: Theme.text
-                glyph: root.player?.isPlaying ? "󰏤" : "󰐊"
+                glyph: root.player?.isPlaying ? "pause" : "play_arrow"
                 onClicked: root.player?.togglePlaying()
             }
 
             BarButton {
                 tone: Theme.text
-                glyph: "󰒭"
+                glyph: "skip_next"
                 onClicked: root.player?.next()
             }
         }
