@@ -18,6 +18,10 @@ let
       > $out/share/wayland-sessions/hyprland-uwsm.desktop
   '';
 
+  lyPackage = pkgs.ly.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ./ly-battery-thread.patch ];
+  });
+
   cosmic-greeter = pkgs.cosmic-greeter.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ ./cosmic-greeter-hide-keyboard.patch ];
   });
@@ -37,6 +41,7 @@ in
       (lib.mkIf (cfg.greeter == "ly") {
         services.displayManager.ly = {
           enable = true;
+          package = lyPackage;
           x11Support = false;
           settings = {
             waylandsessions = "${sessions}/share/wayland-sessions";
