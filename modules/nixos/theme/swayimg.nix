@@ -13,12 +13,12 @@ let
       background = argb "cc" c.bg;
       shadow = argb "00" c.bg;
     };
-    viewer.mark_color = solid c.blue;
+    viewer.mark_color = solid config.theming.accent;
     gallery = {
       window_color = solid c.bg;
       unselected_color = solid c.black;
       selected_color = solid c.black;
-      border_color = solid c.blue;
+      border_color = solid config.theming.accent;
     };
   };
 

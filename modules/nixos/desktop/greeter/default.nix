@@ -54,7 +54,7 @@ in
 
             bg = ly c.bg;
             fg = ly c.fg;
-            border_fg = ly c.blue;
+            border_fg = ly config.theming.accent;
             error_bg = ly c.bg;
             error_fg = "0x01${lib.removePrefix "#" c.red}"; # 0x01 is bold
             cmatrix_fg = ly c.green;

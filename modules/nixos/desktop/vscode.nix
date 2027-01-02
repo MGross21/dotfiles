@@ -10,7 +10,7 @@ let
   marketplace =
     inputs.nix-vscode-extensions.extensions.${pkgs.stdenv.hostPlatform.system}.vscode-marketplace;
 
-  iconColor = "#a1b0b8";
+  iconColor = theming.colors.fg;
   iconSaturation = 0;
 
   # The extension applies its settings by rewriting its own files, which the store forbids.

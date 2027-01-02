@@ -9,6 +9,7 @@ let
   data = (import ../../../themes).${config.theming.name};
   gtkTheme = "adw-gtk3-dark";
   iconTheme = "Kora-Papirus";
+  cursorTheme = "palette-${config.theming.name}";
   # Both hooks spawn processes for each of the ~50k symlinks.
   papirus = (pkgs.papirus-icon-theme.override { color = data.folders; }).overrideAttrs {
     dontCheckForBrokenSymlinks = true;
@@ -50,7 +51,7 @@ let
           lib.escapeShellArgs [
             c.bg
             c.fg
-            c.blue
+            config.theming.accent
             c.green
             c.yellow
             c.red
@@ -171,7 +172,7 @@ in
             "Xft/Antialias" = true;
             "Xft/Hinting" = true;
             "Xft/HintStyle" = "hintslight";
-            "Xft/RGBA" = "rgb";
+            "Xft/RGBA" = "none";
           };
         };
         systemd.user.services.xsettingsd.Unit.ConditionEnvironment = "DISPLAY";
@@ -184,8 +185,8 @@ in
           };
           iconTheme.name = iconTheme;
           font = {
-            name = "Ubuntu";
-            size = 11;
+            inherit (config.stylix.fonts.sansSerif) name;
+            size = config.stylix.fonts.sizes.applications;
           };
           gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
           gtk4 = {
@@ -210,9 +211,14 @@ in
     ];
 
     stylix = {
+      fonts.sizes.applications = 11;
       cursor = lib.mkDefault {
-        package = pkgs.apple-cursor;
-        name = "macOS";
+        package = pkgs.palette-cursors.override {
+          themeName = cursorTheme;
+          base = c.bg;
+          outline = c.brightWhite;
+        };
+        name = cursorTheme;
         size = 24;
       };
       targets = {
@@ -224,7 +230,7 @@ in
     environment.etc."hypr/colors.lua".text =
       "return "
       + lib.generators.toLua { } {
-        active_border = "rgba(${rm c.blue}ff)";
+        active_border = "rgba(${rm config.theming.accent}ff)";
         background = "rgb(${rm c.bg})";
         inactive_border = "rgba(00000000)";
         shadow = "rgba(${rm c.black}b3)";

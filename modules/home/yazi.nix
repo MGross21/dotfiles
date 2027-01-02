@@ -1,7 +1,7 @@
 { config, ... }:
 let
   c = config.theming.colors;
-  accent = c.blue;
+  inherit (config.theming) accent;
   fg = color: { fg = color; };
   block = color: {
     fg = color;

@@ -10,6 +10,8 @@ final: prev: {
 
   inherit (nixpkgs-ladybird.legacyPackages.${final.stdenv.hostPlatform.system}) ladybird;
 
+  palette-cursors = final.callPackage ./palette-cursors { };
+
   msi-perkeyrgb = final.callPackage ./msi-perkeyrgb { };
 
   xtool = final.callPackage ./xtool { };

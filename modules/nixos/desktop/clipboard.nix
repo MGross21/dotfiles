@@ -14,7 +14,7 @@ lib.mkIf (config.desktop.enable && config.desktop.environment == "hyprland") {
           useCustomTheme = true;
           TitleFore = c.bg;
           TitleBack = accent;
-          TitleInfo = c.blue;
+          TitleInfo = accent;
           NormalTitle = c.fg;
           DimmedTitle = c.brightBlack;
           SelectedTitle = accent;
@@ -27,7 +27,7 @@ lib.mkIf (config.desktop.enable && config.desktop.environment == "hyprland") {
           SelectedDescBorder = accent;
           FilteredMatch = c.fg;
           FilterPrompt = c.green;
-          FilterInfo = c.blue;
+          FilterInfo = accent;
           FilterText = c.fg;
           FilterCursor = c.cursor;
           HelpKey = c.white;
