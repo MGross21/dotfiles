@@ -26,6 +26,13 @@ in
       example = "DP-1";
       description = "Output for workspace 1 and lock screen widgets.";
     };
+
+    hardwareCursor = lib.mkOption {
+      type = lib.types.nullOr lib.types.bool;
+      default = null; # decided by Hyprland
+      example = true;
+      description = "Whether Hyprland draws the cursor on a hardware plane.";
+    };
   };
 
   config = lib.mkIf cfg.enable {

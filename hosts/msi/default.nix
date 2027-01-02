@@ -40,6 +40,7 @@ in
   desktop = {
     enable = true;
     environment = "hyprland";
+    hardwareCursor = true;
     shell.enable = true;
     deskflow.enable = true;
     sunshine.enable = true;

@@ -51,6 +51,16 @@ lib.mkIf (config.desktop.enable && config.desktop.environment == "hyprland") {
     hl.plugin.load("${hyprglass-plugin}/lib/libhyprglass.so")
   '';
 
+  environment.etc."hypr/cursor.lua".text =
+    lib.optionalString (config.desktop.hardwareCursor != null)
+      ''
+        hl.config(${
+          lib.generators.toLua { } {
+            cursor.no_hardware_cursors = !config.desktop.hardwareCursor;
+          }
+        })
+      '';
+
   environment.etc."hypr/workspaces.lua".text =
     lib.optionalString (config.desktop.primaryMonitor != "")
       ''

@@ -50,10 +50,6 @@ hl.config({
         new_status = "master",
     },
 
-    cursor = {
-        no_hardware_cursors = true,
-    },
-
     opengl = {
         nvidia_anti_flicker = true,
     },
@@ -71,6 +67,9 @@ hl.config({
         disable_time = false,
     },
 })
+
+-- Nix-generated from desktop.hardwareCursor.
+pcall(dofile, "/etc/hypr/cursor.lua")
 
 -- https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
