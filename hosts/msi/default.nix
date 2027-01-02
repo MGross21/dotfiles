@@ -35,7 +35,7 @@ in
   ];
 
   networking.hostName = "msi";
-  theming.name = "osaka-jade";
+  theming.name = "tomorrow-night-burns";
 
   desktop = {
     enable = true;
